@@ -16,21 +16,23 @@ export function DishImage({
   priority?: boolean
 }) {
   return (
-    <div className={cn("plate relative aspect-square bg-paper", className)}>
-      {src ? (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          loading={priority ? "eager" : undefined}
-          fetchPriority={priority ? "high" : undefined}
-          unoptimized={src.startsWith("data:")}
-          className="object-cover"
-        />
-      ) : (
-        <div aria-hidden className="absolute inset-[18%] rounded-full border border-dashed border-ink/20" />
-      )}
+    <div className={cn("plate-frame aspect-square", className)}>
+      <div className="plate relative size-full">
+        {src ? (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            loading={priority ? "eager" : undefined}
+            fetchPriority={priority ? "high" : undefined}
+            unoptimized={src.startsWith("data:")}
+            className="object-cover"
+          />
+        ) : (
+          <div aria-hidden className="absolute inset-[18%] rounded-full border border-dashed border-ink/20" />
+        )}
+      </div>
     </div>
   )
 }

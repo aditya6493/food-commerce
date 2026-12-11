@@ -111,6 +111,15 @@ export const demoBackend: AdminBackend = {
   },
 
   async importSampleMenu() {
-    return ok(undefined)
+    const db = current()
+    const fresh = defaultDemoDb()
+    const next: DemoDb = {
+      ...fresh,
+      settings: { ...fresh.settings, ...db.settings },
+      orders: db.orders,
+      edited: true,
+    }
+    const res = writeDemoDb(next)
+    return res.ok ? ok(undefined) : fail(res.message)
   },
 }

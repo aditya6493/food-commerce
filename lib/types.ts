@@ -76,9 +76,13 @@ export type Settings = {
   phone: string
   email: string
   addressLine: string
+  /** Optional second outlet; shown in the footer and on the visit section. */
+  addressLine2: string
   city: string
   postcode: string
   mapUrl: string
+  /** Maps link for the second outlet when addressLine2 is set. */
+  mapUrl2: string
   timezone: string
   currency: string
   locale: string
@@ -98,6 +102,10 @@ export type Settings = {
   instagramUrl: string
   /** Default accent for the site chrome (buttons, highlights). */
   brandAccent: string
+  /** Shown in the top promo strip; leave empty to hide the bar. */
+  promoText: string
+  /** Optional link for the promo strip (e.g. /#menu or a full https URL). */
+  promoLink: string
 }
 
 export const ORDER_STATUSES = ["new", "accepted", "preparing", "ready", "completed", "cancelled"] as const

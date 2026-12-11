@@ -9,7 +9,7 @@ import { useAdmin } from "./admin-provider"
 import { cn } from "@/lib/utils"
 
 export const STATUS_STYLES: Record<OrderStatus, string> = {
-  new: "bg-brand text-white",
+  new: "bg-brand text-primary-foreground",
   accepted: "bg-[#dfe7f3] text-[#2c4a78]",
   preparing: "bg-[#f6e6c4] text-[#7a5410]",
   ready: "bg-[#d8ecd9] text-[#24602f]",

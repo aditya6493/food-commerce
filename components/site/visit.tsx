@@ -5,6 +5,7 @@ import { useStore } from "@/components/providers/store-provider"
 import { DAY_LABELS } from "@/lib/hours"
 import { formatPrice } from "@/lib/money"
 import { DAY_KEYS } from "@/lib/types"
+import { LocationAddresses } from "@/components/site/location-addresses"
 import { useOpenStatus } from "./open-status"
 import { cn } from "@/lib/utils"
 
@@ -14,32 +15,43 @@ export function Visit() {
   const fmt = (c: number) => formatPrice(c, settings.currency, settings.locale)
 
   return (
-    <section id="visit" className="scroll-mt-16 bg-bone">
+    <section id="visit" className="section-cream section-cream-band scroll-mt-16">
       <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 md:py-28 lg:px-12">
-        <p className="eyebrow text-ink-soft">Visit & contact</p>
+        <p className="eyebrow text-ink-soft">Visit Ismail</p>
         <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.02em]">
-          Come to the counter, or let us come to you.
+          Bhavanipuram, Autonagar — dine in, pickup, or delivery.
         </h2>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5">
-            <h3 className="eyebrow text-ink-soft">Address</h3>
+          <div className="rounded-3xl bg-paper p-7 shadow-sm ring-1 ring-ink/8">
+            <h3 className="eyebrow text-ink-soft">{settings.addressLine2 ? "Locations" : "Address"}</h3>
             <address className="mt-4 font-display text-2xl leading-snug not-italic">
-              {settings.addressLine}
-              <br />
-              {[settings.city, settings.postcode].filter(Boolean).join(" ")}
+              <LocationAddresses settings={settings} />
             </address>
-            {settings.mapUrl ? (
-              <a
-                href={settings.mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
-              >
-                Open in Maps
-                <ArrowUpRight className="size-4" />
-              </a>
-            ) : null}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {settings.mapUrl ? (
+                <a
+                  href={settings.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
+                >
+                  {settings.addressLine2 ? "Map — corporate" : "Open in Maps"}
+                  <ArrowUpRight className="size-4" />
+                </a>
+              ) : null}
+              {settings.addressLine2 && settings.mapUrl2 ? (
+                <a
+                  href={settings.mapUrl2}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
+                >
+                  Map — Autonagar
+                  <ArrowUpRight className="size-4" />
+                </a>
+              ) : null}
+            </div>
             <div className="mt-8 space-y-3 border-t border-line pt-6 text-[0.9375rem]">
               {settings.phone ? (
                 <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-3 font-medium">
@@ -56,7 +68,7 @@ export function Visit() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5">
+          <div className="rounded-3xl bg-paper p-7 shadow-sm ring-1 ring-ink/8">
             <div className="flex items-center justify-between gap-4">
               <h3 className="eyebrow text-ink-soft">Opening hours</h3>
               {status ? (
@@ -88,14 +100,14 @@ export function Visit() {
             </dl>
           </div>
 
-          <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5 md:col-span-2 lg:col-span-1">
+          <div className="rounded-3xl bg-paper p-7 shadow-sm ring-1 ring-ink/8 md:col-span-2 lg:col-span-1">
             <h3 className="eyebrow text-ink-soft">Ordering</h3>
             <ul className="mt-4 space-y-5 text-[0.9375rem]">
               <li>
                 <p className="font-display text-xl">Pickup</p>
                 <p className="mt-1 text-ink-soft">
                   {settings.pickupEnabled
-                    ? `Ready in about ${settings.prepMinutes} minutes. Pay at the counter by card or cash.`
+                    ? `Ready in about ${settings.prepMinutes} minutes. Pay when you collect — cash or UPI.`
                     : "Not available online at the moment."}
                 </p>
               </li>

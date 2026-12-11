@@ -1,19 +1,19 @@
 const cache = new Map<string, Intl.NumberFormat>()
 
-/** Format integer cents as a localized price, e.g. 2950 -> "€29.50". */
-export function formatPrice(cents: number, currency = "EUR", locale = "en-IE"): string {
+/** Format integer cents as a localized price, e.g. 2950 -> "₹29.50". */
+export function formatPrice(cents: number, currency = "INR", locale = "en-IN"): string {
   const key = `${locale}|${currency}`
   let fmt = cache.get(key)
   if (!fmt) {
     try {
       fmt = new Intl.NumberFormat(locale, { style: "currency", currency })
     } catch {
-      fmt = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" })
+      fmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" })
     }
     cache.set(key, fmt)
   }
   const value = cents / 100
-  // Drop ".00" for whole amounts: €36 reads better on a menu than €36.00.
+  // Drop ".00" for whole amounts: ₹36 reads better on a menu than ₹36.00.
   const out = fmt.format(value)
   return Number.isInteger(value) ? out.replace(/[.,]00(?=\D*$)/, "") : out
 }

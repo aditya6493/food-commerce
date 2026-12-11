@@ -8,18 +8,28 @@ import { useCart } from "@/components/providers/cart-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { formatPrice } from "@/lib/money"
 import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
+import type { Dish } from "@/lib/types"
+
+const SHOWCASE_BIRYANI_LIMIT = 5
 
 /** Connects the presentational carousel to the menu, cart and dish details. */
 export function Showcase() {
-  const { dishes, settings } = useStore()
+  const { categories, dishes, settings } = useStore()
   const { add } = useCart()
   const { openDish } = useDishDialog()
 
   const picked = useMemo(() => {
-    const chosen = dishes.filter((d) => d.inShowcase)
-    // If the owner hasn't chosen any, fall back to dishes that have photos.
-    return chosen.length ? chosen : dishes.filter((d) => d.available && d.imageUrl).slice(0, 6)
-  }, [dishes])
+    const biryaniCategoryIds = new Set(
+      categories.filter((c) => /biryani/i.test(c.name)).map((c) => c.id),
+    )
+    const isBiryani = (d: Dish) => d.categoryId != null && biryaniCategoryIds.has(d.categoryId)
+    const rank = (d: Dish) => (d.featured ? 0 : d.inShowcase ? 1 : 2)
+
+    return dishes
+      .filter((d) => isBiryani(d) && d.available)
+      .sort((a, b) => rank(a) - rank(b) || a.position - b.position)
+      .slice(0, SHOWCASE_BIRYANI_LIMIT)
+  }, [categories, dishes])
 
   const items: OrbitDish[] = useMemo(
     () =>
@@ -59,7 +69,7 @@ export function Showcase() {
                     {d.dietary.map((t) => (
                       <li
                         key={t}
-                        className="rounded-full bg-paper/80 px-2.5 py-1 text-xs font-medium text-ink ring-1 ring-ink/10"
+                        className="rounded-full bg-white/70 px-2.5 py-1 text-xs font-medium text-ink ring-1 ring-ink/12"
                       >
                         {DIETARY_LABELS[t].label}
                       </li>
@@ -83,7 +93,7 @@ export function Showcase() {
                     Add to order
                   </button>
                 ) : (
-                  <span className="inline-flex h-12 items-center rounded-full bg-paper/70 px-5 text-[0.9375rem] font-medium text-ink-soft ring-1 ring-ink/10">
+                  <span className="inline-flex h-12 items-center rounded-full bg-white/65 px-5 text-[0.9375rem] font-medium text-ink-soft ring-1 ring-ink/12">
                     {d.available ? "Online ordering paused" : "Sold out tonight"}
                   </span>
                 )}

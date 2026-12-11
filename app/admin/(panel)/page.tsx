@@ -55,6 +55,35 @@ function OverviewPage() {
       <p className="eyebrow text-ink-soft">{describeStatus(status, localClock(date, settings.timezone).day)}</p>
       <h1 className="mt-2 font-display text-4xl sm:text-5xl">{greeting}.</h1>
 
+      {mode === "demo" ? (
+        <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-paper p-6 ring-1 ring-ink/8 sm:flex-row sm:items-center">
+          <Sparkles className="size-6 shrink-0 text-ink" />
+          <div className="flex-1">
+            <p className="font-medium">Sample menu</p>
+            <p className="text-sm text-ink-soft">
+              Replace all categories and dishes with the latest Ismail Biryani menu from the starter. Your demo orders are kept.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={importing}
+            onClick={async () => {
+              setImporting(true)
+              const res = await backend.importSampleMenu()
+              if (res.ok) {
+                toast.success("Sample menu loaded")
+                await reload()
+              } else toast.error(res.message)
+              setImporting(false)
+            }}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
+          >
+            {importing ? <Loader2 className="size-4 animate-spin" /> : null}
+            Reload sample menu
+          </button>
+        </div>
+      ) : null}
+
       {mode === "live" && dishes.length === 0 ? (
         <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center">
           <Sparkles className="size-6 shrink-0" />
@@ -107,7 +136,7 @@ function OverviewPage() {
           { label: "Ready to hand over", value: counts.ready, href: "/admin/orders" },
           { label: "Today's orders", value: `${todays.length} · ${fmt(todays.reduce((n, o) => n + o.totalCents, 0))}` },
         ].map((s) => (
-          <div key={s.label} className={s.strong ? "rounded-3xl bg-brand p-5 text-white" : "rounded-3xl bg-paper p-5 ring-1 ring-ink/8"}>
+          <div key={s.label} className={s.strong ? "rounded-3xl bg-brand p-5 text-primary-foreground" : "rounded-3xl bg-paper p-5 ring-1 ring-ink/8"}>
             <dt className={s.strong ? "text-sm text-white/85" : "text-sm text-ink-soft"}>{s.label}</dt>
             <dd className="tabular mt-2 font-display text-3xl">{s.value}</dd>
           </div>

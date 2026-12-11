@@ -1,10 +1,10 @@
-# Sorrel — restaurant website & kitchen dashboard
+# Ismail Biryani — restaurant website & kitchen dashboard
 
 A complete single-restaurant starter by Profit Studio: an editorial storefront with an animated dish showcase, a full menu, pickup and delivery ordering, and a phone-friendly dashboard for orders, menu and settings.
 
-**Live demo: [sorrel-restaurant-demo.vercel.app](https://sorrel-restaurant-demo.vercel.app)** · **Demo dashboard: [/admin](https://sorrel-restaurant-demo.vercel.app/admin)**
+**Repository: [github.com/aditya6493/food-commerce](https://github.com/aditya6493/food-commerce)** · **Demo dashboard: [/admin](http://localhost:3000/admin)** (when running locally)
 
-![The Sorrel homepage: a seasonal restaurant with a large dish photo and the menu below](docs/images/storefront.jpg)
+![The Ismail Biryani homepage: a seasonal restaurant with a large dish photo and the menu below](docs/images/storefront.jpg)
 
 | The dish showcase | On a phone | The dashboard |
 | --- | --- | --- |
@@ -52,11 +52,11 @@ Open http://localhost:3000 for the website and http://localhost:3000/admin for t
 
 ## Step 2: Deploy on Hostinger (no database yet)
 
-Sorrel is a Next.js app, so it needs a **Node.js Web App** on Hostinger (not static hosting).
+Ismail Biryani is a Next.js app, so it needs a **Node.js Web App** on Hostinger (not static hosting).
 
 1. In hPanel, go to **Websites → Create site → Web App**.
 2. Choose your domain, or use a temporary domain for now.
-3. Select **Import Git Repository**, authorize GitHub and select your copy of Sorrel.
+3. Select **Import Git Repository**, authorize GitHub and select your copy of Ismail Biryani (this repo).
 4. Review the settings Hostinger detects: it normally recognises Next.js and fills them in for you.
 5. Don't add any environment variables yet. Deploy.
 
@@ -204,13 +204,13 @@ npm run test:supabase  # security tests against a real Supabase project (see bel
 `npm run test:supabase` signs in as a visitor, a normal user and an admin and checks what each can and can't do: reading orders, changing the menu, uploading images, signing up, making themselves an admin, skipping order statuses, duplicate orders and the rate limits. Run it against a **separate test project**, never your live restaurant. It needs, in `.env.local`:
 
 ```bash
-SORREL_TEST_ADMIN_EMAIL=...        # a user listed in the admins table
-SORREL_TEST_ADMIN_PASSWORD=...
-SORREL_TEST_NONADMIN_EMAIL=...     # a user who is NOT an admin
-SORREL_TEST_NONADMIN_PASSWORD=...
+ISMAIL_BIRYANI_TEST_ADMIN_EMAIL=...        # a user listed in the admins table
+ISMAIL_BIRYANI_TEST_ADMIN_PASSWORD=...
+ISMAIL_BIRYANI_TEST_NONADMIN_EMAIL=...     # a user who is NOT an admin
+ISMAIL_BIRYANI_TEST_NONADMIN_PASSWORD=...
 ```
 
-It creates a few synthetic orders and one image and deletes them afterwards. These test accounts belong in your local `.env.local` only; never add `SORREL_TEST_*` variables to your hosting.
+It creates a few synthetic orders and one image and deletes them afterwards. These test accounts belong in your local `.env.local` only; never add `ISMAIL_BIRYANI_TEST_*` variables to your hosting.
 
 ## License & credits
 

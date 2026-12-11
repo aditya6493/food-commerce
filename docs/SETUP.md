@@ -1,6 +1,6 @@
 # Connecting Supabase (Production Mode)
 
-Sorrel runs in Demo Mode until it is connected to a Supabase project. This guide connects it, so you get real orders, a menu and settings saved in your database, and a dashboard only you can sign in to. It is step 4 of the [Profit Studio workflow](../README.md#the-profit-studio-workflow): your site is already live on Hostinger in Demo Mode.
+Ismail Biryani runs in Demo Mode until it is connected to a Supabase project. This guide connects it, so you get real orders, a menu and settings saved in your database, and a dashboard only you can sign in to. It is step 4 of the [Profit Studio workflow](../README.md#the-profit-studio-workflow): your site is already live on Hostinger in Demo Mode.
 
 You need a free [Supabase](https://supabase.com) account. Everything below uses this project's own Supabase CLI, pinned in `package.json` (`supabase` **2.122.0**) and run with `npx supabase` after `npm install`, so there is nothing to install globally and no Docker.
 

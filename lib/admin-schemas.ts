@@ -20,9 +20,11 @@ export const settingsSchema = z.object({
   phone: text(32),
   email: z.union([z.literal(""), z.string().trim().email("That email doesn't look right").max(120)]),
   addressLine: text(120),
+  addressLine2: text(240),
   city: text(60),
   postcode: text(20),
   mapUrl: z.union([z.literal(""), z.string().trim().url("Use a full link starting with https://").max(500)]),
+  mapUrl2: z.union([z.literal(""), z.string().trim().url("Use a full link starting with https://").max(500)]),
   timezone: text(60).refine((tz) => {
     try {
       new Intl.DateTimeFormat("en", { timeZone: tz })
@@ -31,7 +33,7 @@ export const settingsSchema = z.object({
       return false
     }
   }, "Unknown timezone, e.g. Europe/Dublin"),
-  currency: z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter currency code, e.g. EUR"),
+  currency: z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter currency code, e.g. INR"),
   locale: text(20).min(2),
   hours: z.object({ mon: day, tue: day, wed: day, thu: day, fri: day, sat: day, sun: day }),
   orderingEnabled: z.boolean(),
@@ -47,6 +49,15 @@ export const settingsSchema = z.object({
   storyBody: text(2000),
   instagramUrl: z.union([z.literal(""), z.string().trim().url().max(300)]),
   brandAccent: hex,
+  promoText: text(280),
+  promoLink: z.union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .max(500)
+      .refine((v) => v.startsWith("/") || /^https?:\/\//i.test(v), "Use /#menu or a full https:// link"),
+  ]),
 })
 
 export const dishInputSchema = z.object({

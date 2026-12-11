@@ -85,8 +85,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     warnedNoClientIp = true
     console.warn(
       PROXY_HOPS
-        ? "[sorrel] An order arrived without the X-Forwarded-For entry from your trusted proxy (TRUSTED_PROXY). Per-connection order limits are off for such requests."
-        : "[sorrel] TRUSTED_PROXY is not set, so per-connection order limits are off. On Hostinger set TRUSTED_PROXY=hostinger (see README).",
+        ? "[ismail-biryani] An order arrived without the X-Forwarded-For entry from your trusted proxy (TRUSTED_PROXY). Per-connection order limits are off for such requests."
+        : "[ismail-biryani] TRUSTED_PROXY is not set, so per-connection order limits are off. On Hostinger set TRUSTED_PROXY=hostinger (see README).",
     )
   }
 

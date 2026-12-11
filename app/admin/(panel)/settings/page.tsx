@@ -80,13 +80,28 @@ function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Text label="Phone" value={s.phone} onChange={(v) => set("phone", v)} error={errors.phone} inputMode="tel" />
             <Text label="Email" value={s.email} onChange={(v) => set("email", v)} error={errors.email} inputMode="email" />
-            <Text label="Street address" value={s.addressLine} onChange={(v) => set("addressLine", v)} error={errors.addressLine} />
+            <Text
+              label="Street address (primary)"
+              hint="Corporate / main location. City and postcode are shown on the next lines."
+              value={s.addressLine}
+              onChange={(v) => set("addressLine", v)}
+              error={errors.addressLine}
+            />
             <div className="grid grid-cols-2 gap-4">
               <Text label="City" value={s.city} onChange={(v) => set("city", v)} error={errors.city} />
               <Text label="Postcode" value={s.postcode} onChange={(v) => set("postcode", v)} error={errors.postcode} />
             </div>
+            <Text
+              label="Second address (optional)"
+              hint="Full address for another outlet, shown in the footer and on the visit section."
+              value={s.addressLine2}
+              onChange={(v) => set("addressLine2", v)}
+              error={errors.addressLine2}
+              multiline
+            />
           </div>
-          <Text label="Map link" hint="Paste a Google Maps or Apple Maps share link." value={s.mapUrl} onChange={(v) => set("mapUrl", v)} error={errors.mapUrl} />
+          <Text label="Map link (primary)" hint="Paste a Google Maps or Apple Maps share link." value={s.mapUrl} onChange={(v) => set("mapUrl", v)} error={errors.mapUrl} />
+          <Text label="Map link (second outlet)" hint="Optional, when you have a second address." value={s.mapUrl2} onChange={(v) => set("mapUrl2", v)} error={errors.mapUrl2} />
           <Text label="Instagram link" value={s.instagramUrl} onChange={(v) => set("instagramUrl", v)} error={errors.instagramUrl} />
         </Section>
 
@@ -115,8 +130,8 @@ function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Text label="Timezone" hint="e.g. Europe/Dublin, Europe/London, America/New_York" value={s.timezone} onChange={(v) => set("timezone", v)} error={errors.timezone} />
             <div className="grid grid-cols-2 gap-4">
-              <Text label="Currency" hint="EUR, GBP, USD…" value={s.currency} onChange={(v) => set("currency", v.toUpperCase())} error={errors.currency} maxLength={3} />
-              <Text label="Locale" hint="en-IE, en-GB, en-US…" value={s.locale} onChange={(v) => set("locale", v)} error={errors.locale} />
+              <Text label="Currency" hint="INR, USD, GBP…" value={s.currency} onChange={(v) => set("currency", v.toUpperCase())} error={errors.currency} maxLength={3} />
+              <Text label="Locale" hint="en-IN, en-US, en-GB…" value={s.locale} onChange={(v) => set("locale", v)} error={errors.locale} />
             </div>
           </div>
         </Section>
@@ -142,12 +157,27 @@ function SettingsPage() {
         </Section>
 
         <Section id="website" title="Website">
+          <Text
+            label="Top promo strip"
+            hint="Cream bar above the menu. Leave empty to hide it."
+            value={s.promoText}
+            onChange={(v) => set("promoText", v)}
+            error={errors.promoText}
+            multiline
+          />
+          <Text
+            label="Promo link (optional)"
+            hint="e.g. /#menu or https://…"
+            value={s.promoLink}
+            onChange={(v) => set("promoLink", v)}
+            error={errors.promoLink}
+          />
           <Text label="Homepage headline" value={s.heroTitle} onChange={(v) => set("heroTitle", v)} error={errors.heroTitle} />
           <Text label="Homepage introduction" value={s.heroIntro} onChange={(v) => set("heroIntro", v)} error={errors.heroIntro} multiline />
           <Text label="Story headline" value={s.storyTitle} onChange={(v) => set("storyTitle", v)} error={errors.storyTitle} />
           <Text label="Story" hint="Leave a blank line between paragraphs." value={s.storyBody} onChange={(v) => set("storyBody", v)} error={errors.storyBody} multiline />
           <div>
-            <label className="text-sm font-medium" htmlFor="brand">Accent colour</label>
+            <label className="text-sm font-medium" htmlFor="brand">Primary brand colour</label>
             <p className="text-xs text-ink-soft">Used for small highlights like the cart count and sold-out labels.</p>
             <div className="mt-2 flex items-center gap-3">
               <input id="brand" type="color" value={s.brandAccent} onChange={(e) => set("brandAccent", e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg bg-transparent" />
@@ -191,7 +221,7 @@ function sectionOf(field: string) {
   if (["name", "tagline", "description", "logoUrl"].includes(field)) return "restaurant"
   if (["hours", "timezone", "currency", "locale"].includes(field)) return "hours"
   if (["orderingEnabled", "pickupEnabled", "deliveryEnabled", "deliveryFeeCents", "deliveryMinimumCents", "prepMinutes", "deliveryNote"].includes(field)) return "ordering"
-  if (["heroTitle", "heroIntro", "storyTitle", "storyBody", "brandAccent"].includes(field)) return "website"
+  if (["promoText", "promoLink", "heroTitle", "heroIntro", "storyTitle", "storyBody", "brandAccent"].includes(field)) return "website"
   return "contact"
 }
 

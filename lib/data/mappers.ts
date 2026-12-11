@@ -1,3 +1,4 @@
+import { upgradeLegacyDemoContact } from "@/lib/legacy-demo-contact"
 import { seedSettings } from "@/lib/seed"
 import { settingsSchema } from "@/lib/admin-schemas"
 import type { Allergen, Category, DietaryTag, Dish, Order, OrderItem, Settings } from "@/lib/types"
@@ -67,14 +68,14 @@ export const fromDish = (d: Omit<Dish, "id">) => ({
 export function toSettings(data: unknown): Settings {
   const merged = { ...seedSettings, ...(typeof data === "object" && data ? data : {}) }
   const parsed = settingsSchema.safeParse(merged)
-  if (parsed.success) return parsed.data
+  if (parsed.success) return upgradeLegacyDemoContact(parsed.data)
   // Keep valid keys only, fall back to defaults for the rest.
   const safe: Record<string, unknown> = { ...seedSettings }
   for (const key of Object.keys(seedSettings) as (keyof Settings)[]) {
     const single = settingsSchema.shape[key].safeParse((merged as Record<string, unknown>)[key])
     if (single.success) safe[key] = single.data
   }
-  return safe as Settings
+  return upgradeLegacyDemoContact(safe as Settings)
 }
 
 export type OrderRow = {

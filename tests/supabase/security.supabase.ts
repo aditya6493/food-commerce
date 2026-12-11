@@ -4,8 +4,8 @@
  *   npm run test:supabase
  *
  * Reads .env.local. Needs the three Supabase variables plus two test accounts:
- *   SORREL_TEST_ADMIN_EMAIL / SORREL_TEST_ADMIN_PASSWORD        (listed in `admins`)
- *   SORREL_TEST_NONADMIN_EMAIL / SORREL_TEST_NONADMIN_PASSWORD  (a normal user)
+ *   ISMAIL_BIRYANI_TEST_ADMIN_EMAIL / ISMAIL_BIRYANI_TEST_ADMIN_PASSWORD        (listed in `admins`)
+ *   ISMAIL_BIRYANI_TEST_NONADMIN_EMAIL / ISMAIL_BIRYANI_TEST_NONADMIN_PASSWORD  (a normal user)
  * Use a test project, not your live restaurant: it creates and then deletes
  * a few synthetic orders and one image.
  */
@@ -22,7 +22,7 @@ const URL_ = env.NEXT_PUBLIC_SUPABASE_URL ?? ""
 const PUBLIC_KEY = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
 const SECRET_KEY = env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY ?? ""
 const ready =
-  URL_ && PUBLIC_KEY && SECRET_KEY && env.SORREL_TEST_ADMIN_EMAIL && env.SORREL_TEST_NONADMIN_EMAIL
+  URL_ && PUBLIC_KEY && SECRET_KEY && env.ISMAIL_BIRYANI_TEST_ADMIN_EMAIL && env.ISMAIL_BIRYANI_TEST_NONADMIN_EMAIL
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } }
 const RUN = `qa-${randomUUID().slice(0, 8)}` // tags everything this run creates
@@ -66,8 +66,8 @@ describe.skipIf(!ready)("Supabase security (real project)", () => {
   beforeAll(async () => {
     anon = createClient(URL_, PUBLIC_KEY, opts)
     server = createClient(URL_, SECRET_KEY, opts)
-    user = await signIn(env.SORREL_TEST_NONADMIN_EMAIL!, env.SORREL_TEST_NONADMIN_PASSWORD!)
-    admin = await signIn(env.SORREL_TEST_ADMIN_EMAIL!, env.SORREL_TEST_ADMIN_PASSWORD!)
+    user = await signIn(env.ISMAIL_BIRYANI_TEST_NONADMIN_EMAIL!, env.ISMAIL_BIRYANI_TEST_NONADMIN_PASSWORD!)
+    admin = await signIn(env.ISMAIL_BIRYANI_TEST_ADMIN_EMAIL!, env.ISMAIL_BIRYANI_TEST_ADMIN_PASSWORD!)
     const { data } = await anon.from("dishes").select("id,name,price_cents").eq("available", true).limit(1).single()
     if (!data) throw new Error("Import the sample menu first: the tests need one available dish.")
     dish = data

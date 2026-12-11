@@ -1,4 +1,4 @@
-// Guided Supabase setup: connects your Sorrel restaurant to your Supabase project
+// Guided Supabase setup: connects your Ismail Biryani restaurant to your Supabase project
 // (Production Mode). See docs/SETUP.md.
 //
 //   npm run setup              walks through every step and asks before each change
@@ -23,7 +23,7 @@ const CHECK = process.argv.includes("--check")
 const PINNED = JSON.parse(readFileSync("package.json", "utf8")).devDependencies?.supabase
 const TABLES = ["admins", "settings", "categories", "dishes", "orders", "order_items"]
 // Testing only: point the database steps at a throwaway Postgres instead of a linked project.
-const TEST_DB_URL = process.env.SORREL_SETUP_DB_URL
+const TEST_DB_URL = process.env.ISMAIL_BIRYANI_SETUP_DB_URL
 const target = TEST_DB_URL ? ["--db-url", TEST_DB_URL] : ["--linked"]
 
 // --- small helpers -----------------------------------------------------------
@@ -113,7 +113,7 @@ async function tools() {
 
 async function project(projects) {
   step(2, "Project")
-  if (TEST_DB_URL) return ok("Test database (SORREL_SETUP_DB_URL), not a Supabase project")
+  if (TEST_DB_URL) return ok("Test database (ISMAIL_BIRYANI_SETUP_DB_URL), not a Supabase project")
   const nameOf = (ref) => projects.find((p) => (p.ref ?? p.id) === ref)?.name
   let ref = existsSync("supabase/.temp/project-ref") ? readFileSync("supabase/.temp/project-ref", "utf8").trim() : ""
   if (ref) {
@@ -146,14 +146,14 @@ async function database() {
   if (foreign.length) {
     throw new Stop(
       `This project's migration history has ${foreign.join(", ")}, which this folder doesn't have. ` +
-        "It may belong to another app, so nothing was changed. Use an empty project for Sorrel, or ask for help.",
+        "It may belong to another app, so nothing was changed. Use an empty project for Ismail Biryani, or ask for help.",
     )
   }
   const pending = files.filter((f) => !remote.includes(f.split("_")[0]))
   if (pending.length === 0) return ok(`Up to date (${files.join(", ")})`)
   if (remote.length === 0 && state.has_tables) {
-    todo("Sorrel's tables are already here, set up by hand earlier, but not recorded in the migration history.")
-    console.log(dim("  Sorrel's setup file is safe to run again: it keeps your menu, settings, orders and accounts,"))
+    todo("Ismail Biryani's tables are already here, set up by hand earlier, but not recorded in the migration history.")
+    console.log(dim("  Ismail Biryani's setup file is safe to run again: it keeps your menu, settings, orders and accounts,"))
     console.log(dim("  and recording it lets future updates apply cleanly."))
   }
   todo(`To apply: ${pending.join(", ")}`)
@@ -263,7 +263,7 @@ function hostinger(ref, key) {
 
 // --- run ----------------------------------------------------------------------
 
-console.log(bold(CHECK ? "Sorrel Supabase setup check (changes nothing)" : "Sorrel Supabase setup"))
+console.log(bold(CHECK ? "Ismail Biryani Supabase setup check (changes nothing)" : "Ismail Biryani Supabase setup"))
 try {
   const projects = await tools()
   const ref = await project(projects)

@@ -28,7 +28,7 @@ type Confirmation = {
   address: string
 }
 
-const CONFIRM_KEY = "sorrel:last-order"
+const CONFIRM_KEY = "ismail-biryani:last-order"
 
 /** A random v4 UUID, also on plain-http origins where crypto.randomUUID is unavailable. */
 function newCheckoutKey() {

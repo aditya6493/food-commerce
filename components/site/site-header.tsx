@@ -8,41 +8,59 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/she
 import { useCart } from "@/components/providers/cart-provider"
 import { useStore } from "@/components/providers/store-provider"
 import { OpenStatus } from "./open-status"
+import { isDefaultLogoUrl } from "@/lib/brand"
+import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
+import { PromoStrip } from "@/components/site/promo-strip"
 import { cn } from "@/lib/utils"
 
 const LINKS = [
-  { href: "/#plates", label: "Tonight" },
-  { href: "/#menu", label: "Menu" },
-  { href: "/#story", label: "Story" },
-  { href: "/#visit", label: "Visit" },
+  { href: "/#plates", label: "Ismail Specials" },
+  { href: "/#combos", label: "Ismail Combos" },
+  { href: "/#menu", label: "Ismail Menu" },
+  { href: "/#story", label: "Ismail Story" },
+  { href: "/#visit", label: "Visit Ismail" },
 ]
 
 export function Wordmark({ className }: { className?: string }) {
   const { settings } = useStore()
-  if (settings.logoUrl) {
+  const logoBox = cn(
+    "relative block h-[2.8125rem] shrink-0 sm:h-[3.125rem]",
+    "w-[calc(2.8125rem*514/183)] sm:w-[calc(3.125rem*514/183)]",
+    "max-w-[calc(100vw-7.5rem)]",
+    className,
+  )
+
+  if (isDefaultLogoUrl(settings.logoUrl)) {
     return (
-      <span className={cn("relative block h-9 w-32", className)}>
-        <Image
-          src={settings.logoUrl}
-          alt={settings.name}
-          fill
-          sizes="128px"
-          unoptimized={settings.logoUrl.startsWith("data:")}
-          className="object-contain object-left"
+      <span className={logoBox}>
+        <IsmailBiryaniFooterLogo
+          role="img"
+          aria-label={settings.name}
+          className="size-full text-brand-secondary"
         />
       </span>
     )
   }
+
+  const src = settings.logoUrl!
+  const vector = src.endsWith(".svg")
   return (
-    <span className={cn("font-display text-[1.65rem] leading-none font-[460] tracking-[-0.02em] italic", className)}>
-      {settings.name}
+    <span className={cn(logoBox, !vector && "w-40")}>
+      <Image
+        src={src}
+        alt={settings.name}
+        fill
+        priority
+        sizes="(max-width: 640px) 70px, 78px"
+        unoptimized={src.startsWith("data:") || vector}
+        className="object-contain object-left"
+      />
     </span>
   )
 }
 
 export function SiteHeader() {
   const { count, setOpen, ready } = useCart()
-  const { mode } = useStore()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -54,44 +72,37 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
-        scrolled ? "bg-bone/85 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : "bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-4 sm:px-8 lg:px-12">
-        <Link href="/" className="-my-2 py-2 text-ink" aria-label="Home">
+    <header className="fixed inset-x-0 top-0 z-40">
+      <PromoStrip />
+      <div
+        className={cn(
+          "bg-bone py-2 transition-shadow duration-300",
+          scrolled && "shadow-[0_1px_0_var(--line)]",
+        )}
+      >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-8 lg:px-12">
+        <Link href="/" className="-my-2 min-w-0 shrink-0 py-2 text-ink" aria-label="Home">
           <Wordmark />
         </Link>
-        {mode === "demo" ? (
-          <Link
-            href="/admin"
-            title="Demo site: orders are not sent to a restaurant. Open the demo dashboard."
-            className="-ml-3 rounded-full bg-ink/8 px-2.5 py-1 text-[0.6875rem] font-semibold tracking-wider text-ink-soft uppercase transition hover:bg-ink hover:text-paper"
-          >
-            Demo
-          </Link>
-        ) : null}
 
-        <nav aria-label="Main" className="ml-6 hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center justify-center gap-5 md:flex lg:gap-7">
           {LINKS.map((l) => (
             <a
-              key={l.href}
+              key={l.label}
               href={l.href}
-              className="relative text-[0.9375rem] font-medium text-ink/75 transition hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3"
+              className="relative whitespace-nowrap text-[0.9375rem] font-medium text-ink/75 transition hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3"
             >
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-4 md:ml-0">
           <OpenStatus className="hidden lg:inline-flex" />
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="relative inline-flex h-11 items-center gap-2 rounded-full bg-ink pr-4 pl-3.5 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
+            className="relative inline-flex h-11 items-center gap-2 rounded-full bg-ink pr-4 pl-3.5 text-[0.9375rem] font-medium text-brand-primary transition hover:bg-ink/90"
             aria-label={`Your order, ${count} ${count === 1 ? "item" : "items"}`}
           >
             <ShoppingBag className="size-[1.1rem]" />
@@ -99,7 +110,7 @@ export function SiteHeader() {
             <span
               className={cn(
                 "tabular grid min-w-5 place-items-center rounded-full px-1.5 text-xs leading-5 font-semibold transition",
-                ready && count > 0 ? "bg-brand text-white" : "bg-paper/15 text-paper/80",
+                ready && count > 0 ? "bg-brand-primary text-brand-secondary" : "bg-brand-primary/12 text-brand-primary/70",
               )}
             >
               {ready ? count : 0}
@@ -114,6 +125,7 @@ export function SiteHeader() {
             <Menu className="size-5" />
           </button>
         </div>
+      </div>
       </div>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -132,7 +144,7 @@ export function SiteHeader() {
           <nav aria-label="Mobile" className="mt-6 flex flex-col">
             {LINKS.map((l) => (
               <a
-                key={l.href}
+                key={l.label}
                 href={l.href}
                 onClick={() => setMenuOpen(false)}
                 className="border-b border-line py-4 font-display text-3xl text-ink"

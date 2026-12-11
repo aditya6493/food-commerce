@@ -35,7 +35,7 @@ export function StoreProvider({
     if (mode !== "demo") return
     const sync = () => {
       const db = readDemoDb()
-      setDemo(db?.edited ? { settings: db.settings, categories: db.categories, dishes: db.dishes } : null)
+      setDemo(db ? { settings: db.settings, categories: db.categories, dishes: db.dishes } : null)
     }
     sync()
     return subscribeDemoDb(sync)

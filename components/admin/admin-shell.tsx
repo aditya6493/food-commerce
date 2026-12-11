@@ -43,7 +43,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <n.icon className="size-[1.1rem]" />
               {n.label}
               {n.href === "/admin/orders" && newCount ? (
-                <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-white">
+                <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-primary-foreground">
                   {newCount}
                 </span>
               ) : null}
@@ -134,7 +134,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <n.icon className="size-5" />
             {n.label}
             {n.href === "/admin/orders" && newCount ? (
-              <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-white">
+              <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-primary-foreground">
                 {newCount}
               </span>
             ) : null}

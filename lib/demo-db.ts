@@ -1,5 +1,6 @@
 "use client"
 
+import { upgradeLegacyDemoContact } from "./legacy-demo-contact"
 import { seedStorefront } from "./seed"
 import type { Category, Dish, Order, Settings } from "./types"
 
@@ -8,8 +9,13 @@ import type { Category, Dish, Order, Settings } from "./types"
  * Nothing here is sent anywhere. Clearing it restores the sample restaurant.
  */
 
+/** Bump when `seedStorefront` categories/dishes change so demo admin picks up the new menu. */
+export const DEMO_MENU_REVISION = 2
+
+
 export type DemoDb = {
-  version: 1
+  version: 2
+  menuRevision: number
   settings: Settings
   categories: Category[]
   dishes: Dish[]
@@ -18,17 +24,35 @@ export type DemoDb = {
   edited: boolean
 }
 
-const KEY = "sorrel:demo-db:v1"
-const EVENT = "sorrel:demo-db"
+const KEY = "ismail-biryani:demo-db:v2"
+const EVENT = "ismail-biryani:demo-db"
+
+function menuFromSeed(): Pick<DemoDb, "categories" | "dishes"> {
+  return {
+    categories: structuredClone(seedStorefront.categories),
+    dishes: structuredClone(seedStorefront.dishes),
+  }
+}
 
 export function defaultDemoDb(): DemoDb {
   return {
-    version: 1,
+    version: 2,
+    menuRevision: DEMO_MENU_REVISION,
     settings: structuredClone(seedStorefront.settings),
-    categories: structuredClone(seedStorefront.categories),
-    dishes: structuredClone(seedStorefront.dishes),
+    ...menuFromSeed(),
     orders: [],
     edited: false,
+  }
+}
+
+function syncMenuRevision(db: DemoDb): DemoDb {
+  if ((db.menuRevision ?? 0) >= DEMO_MENU_REVISION) return db
+  return {
+    ...db,
+    version: 2,
+    menuRevision: DEMO_MENU_REVISION,
+    ...menuFromSeed(),
+    settings: { ...seedStorefront.settings, ...db.settings },
   }
 }
 
@@ -37,10 +61,25 @@ export function readDemoDb(): DemoDb | null {
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as DemoDb
-    if (parsed?.version !== 1 || !Array.isArray(parsed.dishes)) return null
-    // New settings keys added in later versions fall back to defaults.
-    parsed.settings = { ...seedStorefront.settings, ...parsed.settings }
-    return parsed
+    if (parsed?.version !== 2 || !Array.isArray(parsed.dishes)) return null
+    const settings = upgradeLegacyDemoContact({ ...seedStorefront.settings, ...parsed.settings })
+    let db = syncMenuRevision({
+      ...parsed,
+      settings,
+    })
+    if (
+      db.menuRevision !== parsed.menuRevision ||
+      db.dishes.length !== parsed.dishes.length ||
+      settings.addressLine !== parsed.settings?.addressLine ||
+      settings.storyTitle !== parsed.settings?.storyTitle
+    ) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(db))
+      } catch {
+        /* quota */
+      }
+    }
+    return db
   } catch {
     return null
   }

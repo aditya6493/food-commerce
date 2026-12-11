@@ -122,9 +122,9 @@ const nextConfig = {
 // Check the environment only when building (`next build`, or `npm run build` on a host).
 // The config is loaded more than once per build; warn only the first time.
 const building = process.argv.includes("build") || process.env.npm_lifecycle_event === "build"
-if (building && !process.env.__SORREL_ENV_CHECKED) {
+if (building && !process.env.__ISMAIL_BIRYANI_ENV_CHECKED) {
   checkEnvironment()
-  process.env.__SORREL_ENV_CHECKED = "1"
+  process.env.__ISMAIL_BIRYANI_ENV_CHECKED = "1"
 }
 
 export default nextConfig

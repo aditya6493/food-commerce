@@ -1,4 +1,4 @@
--- Sorrel restaurant starter: database schema, security rules and storage.
+-- Ismail Biryani restaurant starter: database schema, security rules and storage.
 --
 -- Run this whole file once in the Supabase SQL Editor (or `supabase db push`).
 -- It is safe to run again: every statement is idempotent.
@@ -226,7 +226,7 @@ begin
   end if;
 
   -- One order at a time: makes the duplicate and rate checks race-free.
-  perform pg_advisory_xact_lock(hashtext('sorrel:place_order'));
+  perform pg_advisory_xact_lock(hashtext('ismail-biryani:place_order'));
 
   if v_key is not null then
     select o.id, o.number into v_id, v_number from public.orders o where o.idempotency_key = v_key;

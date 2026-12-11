@@ -18,17 +18,17 @@ export function Hero() {
   const fulfillment = [settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean)
 
   return (
-    <section className="grain relative overflow-hidden pt-16">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 pt-10 pb-6 sm:px-8 md:pt-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-12 lg:pt-6 lg:pb-16">
+    <section className="grain relative pt-[var(--site-chrome-h)]">
+      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 pt-10 pb-6 sm:px-8 md:pt-16 lg:min-h-[calc(100svh-var(--site-chrome-h))] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-12 lg:pt-6 lg:pb-16">
         <div className="relative z-10 max-w-2xl">
           <p className="eyebrow text-ink-soft">
             {settings.tagline}
             {settings.city ? ` · ${settings.city}` : ""}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(2.75rem,11vw,4.25rem)] leading-[0.94] font-[400] tracking-[-0.025em] text-balance text-ink md:text-[clamp(3.5rem,6.6vw,6.5rem)]">
+          <h1 className="mt-5 font-display text-[clamp(2.2rem,8.8vw,3.4rem)] leading-[0.94] font-[400] tracking-[-0.025em] text-balance text-ink md:text-[clamp(2.8rem,5.28vw,5.2rem)]">
             {settings.heroTitle}
           </h1>
-          <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ink-soft md:text-lg">
+          <p className="mt-6 max-w-lg text-[0.85rem] leading-relaxed text-ink-soft md:text-[0.9rem]">
             {settings.heroIntro}
           </p>
 
@@ -58,7 +58,11 @@ export function Hero() {
             </div>
             <div>
               <dt className="eyebrow text-ink-soft">Find us</dt>
-              <dd className="mt-1.5 font-medium">{settings.addressLine}</dd>
+              <dd className="mt-1.5 font-medium">
+                {settings.addressLine2
+                  ? `${settings.city.split(",")[0]?.trim() || settings.city} · 2 locations`
+                  : settings.addressLine}
+              </dd>
             </div>
             <div>
               <dt className="eyebrow text-ink-soft">Order</dt>
@@ -70,9 +74,13 @@ export function Hero() {
         </div>
 
         {lead ? (
-          <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
-            <div className="relative ml-[8%] aspect-square w-[100%] sm:ml-[12%] lg:ml-[6%] lg:w-[min(100%,46rem)]">
-              <div aria-hidden className="absolute inset-[-5%] translate-x-[5%] rounded-full" style={{ backgroundColor: lead.accent }} />
+          <div className="relative mx-auto w-full max-w-[34rem] overflow-visible py-[6%] lg:max-w-none lg:py-[5%]">
+            <div className="relative ml-[8%] aspect-square w-[100%] overflow-visible sm:ml-[12%] lg:ml-[6%] lg:w-[min(100%,46rem)]">
+              <div
+                aria-hidden
+                className="absolute inset-0 translate-x-[5%] scale-[1.12] rounded-full"
+                style={{ backgroundColor: lead.accent }}
+              />
               <button
                 type="button"
                 onClick={() => openDish(lead.id)}

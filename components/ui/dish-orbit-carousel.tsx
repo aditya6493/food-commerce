@@ -342,7 +342,7 @@ export function DishOrbitCarousel({
       id={id}
       aria-roledescription="carousel"
       aria-label="Dishes"
-      className={cn("relative [overflow-x:clip]", n > 1 && "scrolly:h-(--track-h)", className)}
+      className={cn("section-cream relative [overflow-x:clip]", n > 1 && "scrolly:h-(--track-h)", className)}
       style={trackStyle}
     >
       <div
@@ -351,10 +351,7 @@ export function DishOrbitCarousel({
         style={{ "--tint": dishes[0].accent } as CSSProperties}
       >
         {/* Section wash: a whisper of the dish colour over the paper. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[color-mix(in_oklab,var(--tint)_16%,var(--bone))]"
-        />
+        <div aria-hidden className="showcase-wash pointer-events-none absolute inset-0" />
 
         <div className="relative mx-auto grid max-w-[1440px] gap-y-14 px-4 pt-20 pb-12 sm:px-8 lg:h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-x-12 lg:px-12 lg:pt-28 lg:pb-28 scrolly:pt-24 scrolly:pb-32">
           {/* ------------------------------------------------ text column */}
@@ -478,7 +475,8 @@ export function DishOrbitCarousel({
                   style={{ visibility: i === 0 ? "visible" : "hidden" }}
                   aria-hidden={i !== index}
                 >
-                  <div data-plate-img className="plate relative size-full bg-paper">
+                  <div className="plate-frame size-full">
+                    <div data-plate-img className="plate relative size-full bg-paper">
                     {dish.image ? (
                       <Image
                         src={dish.image}
@@ -495,6 +493,7 @@ export function DishOrbitCarousel({
                         {dish.title}
                       </div>
                     )}
+                    </div>
                   </div>
                 </div>
               ))}

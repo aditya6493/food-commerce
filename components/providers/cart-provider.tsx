@@ -25,7 +25,7 @@ type Cart = {
 }
 
 const CartContext = createContext<Cart | null>(null)
-const KEY = "sorrel:cart:v1"
+const KEY = "ismail-biryani:cart:v1"
 
 /**
  * The cart only stores dish ids and quantities. Names and prices always come
