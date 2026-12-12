@@ -71,7 +71,9 @@ export function readDemoDb(): DemoDb | null {
       db.menuRevision !== parsed.menuRevision ||
       db.dishes.length !== parsed.dishes.length ||
       settings.addressLine !== parsed.settings?.addressLine ||
-      settings.storyTitle !== parsed.settings?.storyTitle
+      settings.storyTitle !== parsed.settings?.storyTitle ||
+      settings.phone !== parsed.settings?.phone ||
+      settings.email !== parsed.settings?.email
     ) {
       try {
         localStorage.setItem(KEY, JSON.stringify(db))

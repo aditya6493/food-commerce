@@ -30,6 +30,13 @@ type Confirmation = {
 
 const CONFIRM_KEY = "ismail-biryani:last-order"
 
+/** Light page ground (navy type) — inverse of the default navy site chrome. */
+const CHECKOUT_PAGE = "section-light min-h-[calc(100svh-var(--site-chrome-h))]"
+
+/** Navy panels with cream type (cards + order summary on the light checkout). */
+const INVERSE_PANEL =
+  "bg-brand-primary text-brand-secondary [--ink:var(--brand-secondary)] [--ink-soft:color-mix(in_oklab,var(--brand-secondary)_62%,var(--brand-primary))] [--line:rgb(235_213_200_/_0.18)] [--paper:color-mix(in_oklab,var(--brand-primary)_82%,white)] [--bone:var(--brand-primary)] [--brand:#e8967a]"
+
 /** A random v4 UUID, also on plain-http origins where crypto.randomUUID is unavailable. */
 function newCheckoutKey() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
@@ -216,8 +223,9 @@ export function CheckoutView() {
   if (shown) {
     const c = shown
     return (
-      <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 sm:px-8">
-        <div className="rounded-[2rem] bg-paper p-6 ring-1 ring-ink/5 sm:p-10">
+      <div className={CHECKOUT_PAGE}>
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 sm:px-8">
+        <div className={cn("rounded-xl p-6 ring-1 ring-brand-secondary/20 sm:p-10", INVERSE_PANEL)}>
           <div className={cn("grid size-14 place-items-center rounded-full", c.demo ? "bg-ink/8 text-ink" : "bg-[#3f8f4e] text-white")}>
             {c.demo ? <Info className="size-6" /> : <Check className="size-6" />}
           </div>
@@ -268,16 +276,17 @@ export function CheckoutView() {
             <Link
               href="/"
               onClick={() => sessionStorage.removeItem(CONFIRM_KEY)}
-              className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper"
+              className="inline-flex h-12 items-center rounded-full bg-brand-secondary px-6 text-[0.9375rem] font-semibold text-brand-primary"
             >
               Back to the menu
             </Link>
             {c.demo ? (
-              <Link href="/admin/orders" className="inline-flex h-12 items-center rounded-full px-6 text-[0.9375rem] font-medium ring-1 ring-ink/20">
+              <Link href="/admin/orders" className="inline-flex h-12 items-center rounded-full px-6 text-[0.9375rem] font-medium ring-1 ring-brand-secondary/35">
                 See it in the demo dashboard
               </Link>
             ) : null}
           </div>
+        </div>
         </div>
       </div>
     )
@@ -286,12 +295,17 @@ export function CheckoutView() {
   /* ---------------------------------------------------------------- empty */
   if (cart.ready && validLines.length === 0 && !cart.hasProblems) {
     return (
-      <div className="mx-auto max-w-xl px-4 pt-36 pb-32 text-center">
-        <p className="font-display text-4xl">Your order is empty</p>
-        <p className="mt-3 text-ink-soft">Pick a few plates and come back here to check out.</p>
-        <Link href="/#menu" className="mt-8 inline-flex h-12 items-center rounded-full bg-ink px-6 font-medium text-paper">
-          Browse the menu
-        </Link>
+      <div className={cn(CHECKOUT_PAGE, "flex flex-col items-center justify-center px-4 py-24 text-center")}>
+        <div className={cn("mx-auto w-full max-w-md rounded-xl px-6 py-14 ring-1 ring-brand-secondary/20", INVERSE_PANEL)}>
+          <p className="font-display text-4xl">Your order is empty</p>
+          <p className="mt-3 text-ink-soft">Pick a few plates and come back here to check out.</p>
+          <Link
+            href="/#menu"
+            className="mt-8 inline-flex h-12 items-center rounded-full bg-brand-secondary px-6 font-semibold text-brand-primary"
+          >
+            Browse the menu
+          </Link>
+        </div>
       </div>
     )
   }
@@ -300,6 +314,7 @@ export function CheckoutView() {
 
   /* ----------------------------------------------------------------- form */
   return (
+    <div className={CHECKOUT_PAGE}>
     <div className="mx-auto max-w-[1200px] px-4 pt-24 pb-36 sm:px-8 lg:pb-24">
       <Link href="/#menu" className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" />
@@ -308,7 +323,7 @@ export function CheckoutView() {
       <h1 className="mt-4 font-display text-[clamp(2.4rem,7vw,4rem)] leading-none tracking-[-0.02em]">Checkout</h1>
 
       {mode === "demo" ? (
-        <div className="mt-6 flex gap-3 rounded-2xl bg-ink px-5 py-4 text-sm text-paper">
+        <div className="mt-6 flex gap-3 rounded-lg bg-brand-primary px-5 py-4 text-sm text-brand-secondary">
           <Info className="mt-0.5 size-4 shrink-0" />
           <p>
             <strong className="font-semibold">Demo mode.</strong> You can go through the whole checkout, but the order is only
@@ -317,13 +332,13 @@ export function CheckoutView() {
         </div>
       ) : null}
       {!settings.orderingEnabled ? (
-        <div className="mt-6 flex gap-3 rounded-2xl bg-brand/10 px-5 py-4 text-sm text-ink">
+        <div className="mt-6 flex gap-3 rounded-lg bg-brand/10 px-5 py-4 text-sm text-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-brand" />
           <p>Online ordering is paused right now. Your cart is saved — please call us or check back soon.</p>
         </div>
       ) : null}
       {settings.orderingEnabled && closedToday && statusText ? (
-        <div className="mt-6 flex gap-3 rounded-2xl bg-brand/10 px-5 py-4 text-sm text-ink">
+        <div className="mt-6 flex gap-3 rounded-lg bg-brand/10 px-5 py-4 text-sm text-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-brand" />
           {mode === "live" ? (
             <p>
@@ -338,7 +353,7 @@ export function CheckoutView() {
         </div>
       ) : null}
       {settings.orderingEnabled && preorder && statusText ? (
-        <div className="mt-6 flex gap-3 rounded-2xl bg-brand/10 px-5 py-4 text-sm text-ink">
+        <div className="mt-6 flex gap-3 rounded-lg bg-brand/10 px-5 py-4 text-sm text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-brand" />
           <p>
             We&apos;re closed right now ({statusText}). You can pre-order for a time later today.
@@ -367,8 +382,9 @@ export function CheckoutView() {
                 <label
                   key={o.value}
                   className={cn(
-                    "flex cursor-pointer gap-4 rounded-2xl bg-paper p-4 ring-1 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink",
-                    fulfillment === o.value ? "ring-2 ring-ink" : "ring-ink/10 hover:ring-ink/25",
+                    "flex cursor-pointer gap-4 rounded-lg p-4 ring-1 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-secondary",
+                    INVERSE_PANEL,
+                    fulfillment === o.value ? "ring-2 ring-brand-secondary" : "ring-brand-secondary/25 hover:ring-brand-secondary/45",
                     !o.enabled && "cursor-not-allowed opacity-45",
                   )}
                 >
@@ -405,7 +421,7 @@ export function CheckoutView() {
                 onChange={set("requestedTime")}
                 aria-invalid={!!errors.requestedTime}
                 className={cn(
-                  "mt-1.5 h-12 w-full rounded-xl bg-paper px-3.5 text-[0.9375rem] ring-1 ring-ink/15 focus:ring-2 focus:ring-ink focus:outline-none",
+                  "mt-1.5 h-12 w-full rounded-lg bg-white px-3.5 text-[0.9375rem] text-brand-primary ring-1 ring-brand-primary/15 focus:ring-2 focus:ring-brand-primary focus:outline-none",
                   errors.requestedTime && "ring-2 ring-destructive",
                 )}
               >
@@ -478,7 +494,7 @@ export function CheckoutView() {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[1.75rem] bg-paper p-5 ring-1 ring-ink/5 sm:p-6">
+          <div className={cn("rounded-xl p-5 ring-1 ring-brand-secondary/20 sm:p-6", INVERSE_PANEL)}>
             <h2 className="font-display text-2xl">Your order</h2>
             <ul className="mt-4">
               {cart.lines.map((l) => (
@@ -532,7 +548,7 @@ export function CheckoutView() {
             </p>
 
             {formError ? (
-              <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+              <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
                 {formError}
               </p>
             ) : null}
@@ -541,7 +557,7 @@ export function CheckoutView() {
             <button
               type="submit"
               disabled={blocked}
-              className="mt-5 hidden h-13 w-full items-center justify-center gap-2 rounded-full bg-ink text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85 disabled:opacity-40 lg:flex"
+              className="mt-5 hidden h-13 w-full items-center justify-center gap-2 rounded-full bg-brand-secondary text-[0.9375rem] font-semibold text-brand-primary transition hover:bg-brand-secondary/92 disabled:opacity-40 lg:flex"
             >
               {pending ? <Loader2 className="size-4 animate-spin" /> : null}
               {mode === "demo" ? "Place demo order" : "Place order"} · {fmt(total)}
@@ -550,17 +566,18 @@ export function CheckoutView() {
         </aside>
 
         {/* Mobile submit bar */}
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bone/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        <div className={cn("fixed inset-x-0 bottom-0 z-30 border-t border-brand-secondary/20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden", INVERSE_PANEL)}>
           <button
             type="submit"
             disabled={blocked}
-            className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-ink text-[0.9375rem] font-medium text-paper disabled:opacity-40"
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-brand-secondary text-[0.9375rem] font-semibold text-brand-primary disabled:opacity-40"
           >
             {pending ? <Loader2 className="size-4 animate-spin" /> : null}
             {mode === "demo" ? "Place demo order" : "Place order"} · {fmt(total)}
           </button>
         </div>
       </form>
+    </div>
     </div>
   )
 }
@@ -585,7 +602,7 @@ function Field({
   const id = `f-${name}`
   const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined
   const cls = cn(
-    "mt-1.5 w-full rounded-xl bg-paper px-3.5 text-[0.9375rem] ring-1 ring-ink/15 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-ink focus:outline-none",
+    "mt-1.5 w-full rounded-lg bg-white px-3.5 text-[0.9375rem] text-brand-primary ring-1 ring-brand-primary/15 placeholder:text-brand-primary/45 focus:ring-2 focus:ring-brand-primary focus:outline-none",
     error && "ring-2 ring-destructive",
   )
   return (

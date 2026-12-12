@@ -9,7 +9,7 @@ export function Story() {
   const paragraphs = settings.storyBody.split(/\n{2,}/).filter(Boolean)
 
   return (
-    <section id="story" className="scroll-mt-16 bg-brand-primary text-brand-secondary">
+    <section id="story" className="scroll-mt-16 overflow-x-clip bg-brand-primary text-brand-secondary">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20 lg:px-12">
         <div className="relative order-2 lg:order-1">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem]">

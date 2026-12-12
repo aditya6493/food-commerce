@@ -66,7 +66,16 @@ if (target === "header") {
     comment: "Official footer lockup (sail + wordmark); cream via currentColor, e.g. text-ink on bg-bone.",
     className: "h-auto w-full max-w-[28rem] text-ink",
   })
+} else if (target === "footer-wordmark") {
+  buildLogoComponent({
+    input: "public/images/ismail-biryani-wordmark-wide.svg",
+    output: "components/site/ismail-biryani-wordmark-wide.tsx",
+    viewBox: "0 0 695 128",
+    name: "IsmailBiryaniWordmarkWide",
+    comment: "Wide footer wordmark (text only); cream via currentColor, e.g. text-ink/25 on bg-bone.",
+    className: "block h-auto w-full text-ink",
+  })
 } else {
-  console.error("Usage: node scripts/build-logo-component.mjs [header|footer]")
+  console.error("Usage: node scripts/build-logo-component.mjs [header|footer|footer-wordmark]")
   process.exit(1)
 }

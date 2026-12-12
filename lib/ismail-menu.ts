@@ -1,3 +1,4 @@
+import { HERO_BIRYANI_ALT, HERO_BIRYANI_IMAGE } from "./dish-images"
 import type { Category, Dish, Allergen, DietaryTag } from "./types"
 
 const r = (rupees: number) => rupees * 100
@@ -103,8 +104,6 @@ export function buildIsmailMenuDishes(): Dish[] {
   position = 0
 
   const veg = ["vegetarian"] as DietaryTag[]
-  const heroImage = "/images/dishes/beef-biryani.png"
-
   return [
     ...items("cat-veg-biryani", [
       ["Veg Biryani", 330],
@@ -194,8 +193,8 @@ export function buildIsmailMenuDishes(): Dish[] {
             ...d,
             featured: true,
             inShowcase: true,
-            imageUrl: heroImage,
-            imageAlt: "Chicken dum biryani with basmati rice",
+            imageUrl: HERO_BIRYANI_IMAGE,
+            imageAlt: HERO_BIRYANI_ALT,
           }
         : d,
     ),

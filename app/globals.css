@@ -65,6 +65,32 @@
   }
 }
 
+@keyframes promo-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes carousel-arrow-nudge-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes carousel-arrow-nudge-left {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+}
+
 :root {
   --site-promo-h: 0px;
   --site-header-h: calc(4rem + 1rem); /* nav row + 8px top and bottom padding */
@@ -110,11 +136,15 @@
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: var(--site-chrome-h);
+    overflow-x: clip;
+    max-width: 100%;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    max-width: 100%;
   }
   ::selection {
     background: color-mix(in oklab, var(--brand) 35%, transparent);
@@ -185,6 +215,45 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /*
+   * Kitchen dashboard: secondary cream grounds the page; navy is type and controls.
+   * Set on body via :has so portalled dialogs, sheets, and toasts pick it up too.
+   */
+  body:has(.admin-secondary) {
+    color-scheme: light;
+    --bone: var(--brand-secondary);
+    --paper: color-mix(in oklab, var(--brand-secondary) 28%, white);
+    --ink: var(--brand-primary);
+    --ink-soft: color-mix(in oklab, var(--brand-primary) 45%, #5c6778);
+    --line: rgb(19 41 75 / 0.12);
+    --brand: var(--brand-primary);
+    --moss: var(--brand-primary);
+    --moss-ink: var(--brand-secondary);
+    --background: var(--bone);
+    --foreground: var(--ink);
+    --card: var(--paper);
+    --card-foreground: var(--ink);
+    --popover: var(--paper);
+    --popover-foreground: var(--ink);
+    --primary: var(--brand-primary);
+    --primary-foreground: var(--brand-secondary);
+    --secondary: var(--paper);
+    --secondary-foreground: var(--ink);
+    --muted: color-mix(in oklab, var(--brand-secondary) 72%, white);
+    --muted-foreground: var(--ink-soft);
+    --accent: color-mix(in oklab, var(--brand-secondary) 55%, white);
+    --accent-foreground: var(--ink);
+    --border: rgb(19 41 75 / 0.12);
+    --input: rgb(19 41 75 / 0.16);
+    --ring: rgb(19 41 75 / 0.45);
+  }
+  body:has(.admin-secondary) :focus-visible {
+    outline-color: var(--brand-primary);
+  }
+  body:has(.admin-secondary) ::selection {
+    background: color-mix(in oklab, var(--brand-primary) 18%, transparent);
+    color: var(--brand-primary);
   }
   /* Light band (e.g. full menu): white ground, navy type — flips the inverted page tokens locally. */
   .section-light {

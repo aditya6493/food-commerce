@@ -10,6 +10,9 @@ import { formatPrice } from "@/lib/money"
 import { DishImage } from "./dish-image"
 import { cn } from "@/lib/utils"
 
+const CREAM_PANEL =
+  "bg-brand-secondary text-brand-primary [--ink:var(--brand-primary)] [--ink-soft:color-mix(in_oklab,var(--brand-primary)_42%,#6b7280)] [--line:rgb(19_41_75_/_0.14)] [--paper:var(--brand-secondary)] [--bone:var(--brand-primary)] [--brand:#b5453a]"
+
 export function CartSheet() {
   const cart = useCart()
   const { settings } = useStore()
@@ -21,14 +24,15 @@ export function CartSheet() {
       <SheetContent
         side={wide ? "right" : "bottom"}
         className={cn(
-          "gap-0 border-0 bg-paper p-0",
-          wide ? "w-full sm:max-w-md" : "max-h-[88svh] rounded-t-3xl",
+          "gap-0 border-0 p-0",
+          CREAM_PANEL,
+          wide ? "w-full border-l border-brand-primary/10 sm:max-w-md" : "max-h-[88svh] rounded-t-3xl",
         )}
       >
-        {!wide ? <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-ink/15" /> : null}
-        <div className="border-b border-line px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
-          <SheetTitle className="font-display text-2xl font-[420] text-ink">Your order</SheetTitle>
-          <SheetDescription className="text-ink-soft">
+        {!wide ? <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-brand-primary/20" /> : null}
+        <div className="border-b border-brand-primary/12 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+          <SheetTitle className="font-display text-2xl font-[420] text-brand-primary">Your order</SheetTitle>
+          <SheetDescription className="text-brand-primary/62">
             {cart.count ? `${cart.count} ${cart.count === 1 ? "item" : "items"} · pay on ${settings.deliveryEnabled ? "pickup or delivery" : "pickup"}` : "Nothing here yet."}
           </SheetDescription>
         </div>
@@ -36,15 +40,15 @@ export function CartSheet() {
         {cart.lines.length === 0 ? (
           <div className="grid flex-1 place-items-center px-6 py-16 text-center">
             <div>
-              <div className="mx-auto grid size-16 place-items-center rounded-full bg-bone">
-                <ShoppingBag className="size-6 text-ink-soft" />
+              <div className="mx-auto grid size-16 place-items-center rounded-full bg-brand-primary/8 ring-1 ring-brand-primary/12">
+                <ShoppingBag className="size-6 text-brand-primary/55" />
               </div>
-              <p className="mt-4 font-display text-xl">Your order is empty</p>
-              <p className="mt-1 text-sm text-ink-soft">Add a few plates from the menu to get started.</p>
+              <p className="mt-4 font-display text-xl text-brand-primary">Your order is empty</p>
+              <p className="mt-1 text-sm text-brand-primary/62">Add a few plates from the menu to get started.</p>
               <Link
                 href="/#menu"
                 onClick={() => cart.setOpen(false)}
-                className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-paper"
+                className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-primary px-5 text-sm font-semibold text-brand-secondary"
               >
                 Browse the menu
               </Link>
@@ -54,7 +58,7 @@ export function CartSheet() {
           <>
             <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6">
               {cart.lines.map((line) => (
-                <li key={line.dishId} className="flex gap-4 border-b border-line py-4 last:border-b-0">
+                <li key={line.dishId} className="flex gap-4 border-b border-brand-primary/12 py-4 last:border-b-0">
                   <DishImage
                     src={line.dish?.imageUrl ?? null}
                     alt=""
@@ -115,7 +119,7 @@ export function CartSheet() {
               ))}
             </ul>
 
-            <div className="border-t border-line bg-paper px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
+            <div className="border-t border-brand-primary/12 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
               {cart.hasProblems ? (
                 <button
                   type="button"
@@ -126,7 +130,7 @@ export function CartSheet() {
                 </button>
               ) : null}
               <div className="flex items-baseline justify-between">
-                <span className="text-ink-soft">Subtotal</span>
+                <span className="text-brand-primary/62">Subtotal</span>
                 <span className="tabular font-display text-2xl">{fmt(cart.subtotalCents)}</span>
               </div>
               {!settings.orderingEnabled ? (
@@ -137,7 +141,7 @@ export function CartSheet() {
                 onClick={() => cart.setOpen(false)}
                 aria-disabled={cart.hasProblems || cart.count === 0 || !settings.orderingEnabled}
                 className={cn(
-                  "mt-4 flex h-13 w-full items-center justify-center rounded-full bg-ink text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85",
+                  "mt-4 flex h-13 w-full items-center justify-center rounded-full bg-brand-primary text-[0.9375rem] font-semibold text-brand-secondary transition hover:bg-brand-primary/92",
                   (cart.hasProblems || cart.count === 0 || !settings.orderingEnabled) && "pointer-events-none opacity-40",
                 )}
               >

@@ -104,7 +104,7 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key (`sb_publishable_…`; printed too) |
    | `SUPABASE_SECRET_KEY` | the secret key (`sb_secret_…`), copied from Supabase → **Project Settings → API Keys**. Server only; never share it or put it in code |
    | `TRUSTED_PROXY` | `hostinger` (see [Order rate limiting behind a proxy](#order-rate-limiting-behind-a-proxy)) |
-   | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://harbourkitchen.ie` |
+   | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://www.ismailbiryani.com` |
 
 5. **Redeploy** (rebuild). Public values are built into the site, so rebuild after changing any of them.
    - *"Could not load the menu from Supabase"*: a key is wrong or the database step didn't finish (`npm run setup -- --check` tells you). The site never falls back to sample data in Production Mode.
@@ -113,6 +113,7 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
    - **Dashboard:** go to `/admin`, sign in, and click **Import sample menu** on the overview.
    - **Terminal (from this folder):** add `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` to `.env.local` (secret stays local; never commit it), then run `npm run import-menu`. To overwrite an existing menu: `npm run import-menu -- --replace --yes`.
 7. To push menu updates from code later, run `npm run import-menu -- --replace --yes` again or use **Replace with sample menu** on the admin overview.
+   - To refresh **phone and email** from the starter seed into Supabase (without wiping other settings): `npm run sync-settings`.
 8. While signed in, open `/admin/connection-check`. `address` should match what a "what is my IP" website shows for your connection (check from your phone on mobile data too). If it can't be established, see [Order rate limiting behind a proxy](#order-rate-limiting-behind-a-proxy).
 
 No CLI? [docs/SETUP.md](docs/SETUP.md#without-the-cli-fallback) has the same setup by hand in the SQL Editor.

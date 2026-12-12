@@ -1,14 +1,16 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ChevronDown, Plus } from "lucide-react"
+import { ChevronDown, Minus, Plus } from "lucide-react"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import type { MenuGroup } from "@/lib/menu-section"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
+import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import { formatPrice } from "@/lib/money"
 import { DIETARY_LABELS } from "@/lib/labels"
+import { dishMenuBlurb } from "@/lib/dish-menu-blurb"
 import { buildMenuGroups } from "@/lib/menu-section"
 import {
   MENU_STREAM_FILTER_LABELS,
@@ -18,7 +20,17 @@ import {
 } from "@/lib/menu-stream"
 import type { Dish } from "@/lib/types"
 import { DishImage } from "./dish-image"
+import { MenuStreamIcon } from "./menu-stream-icon"
 import { cn } from "@/lib/utils"
+
+function MenuStreamFilterLabel({ lane }: { lane: MenuStreamFilter }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {lane !== "all" ? <MenuStreamIcon stream={lane} /> : null}
+      {MENU_STREAM_FILTER_LABELS[lane]}
+    </span>
+  )
+}
 
 export function MenuSection() {
   const { categories, dishes, settings } = useStore()
@@ -111,7 +123,7 @@ export function MenuSection() {
       </div>
 
       {/* Sticky category + filter bar */}
-      <div className="sticky top-[var(--site-chrome-h)] z-30 mt-10 border-y border-line bg-white/95 backdrop-blur">
+      <div className="sticky top-[var(--site-chrome-h)] z-30 mt-10 overflow-x-clip border-y border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 sm:px-8 lg:px-12">
           <div ref={tabsRef} className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-2.5">
             {groups.map((g) => (
@@ -152,7 +164,7 @@ export function MenuSection() {
                   stream === lane ? "bg-ink text-paper shadow-sm" : "text-ink-soft hover:text-ink",
                 )}
               >
-                {MENU_STREAM_FILTER_LABELS[lane]}
+                <MenuStreamFilterLabel lane={lane} />
               </button>
             ))}
           </div>
@@ -174,7 +186,7 @@ export function MenuSection() {
                 stream === lane ? "bg-ink text-paper ring-ink" : "text-ink-soft ring-ink/15",
               )}
             >
-              {MENU_STREAM_FILTER_LABELS[lane]}
+              <MenuStreamFilterLabel lane={lane} />
             </button>
           ))}
         </div>
@@ -351,10 +363,11 @@ function MenuCategoryBlock({
 
 function MenuRow({ dish }: { dish: Dish }) {
   const { settings } = useStore()
-  const { add, lines } = useCart()
+  const { add, setQuantity, lines } = useCart()
   const { openDish } = useDishDialog()
   const inCart = lines.find((l) => l.dishId === dish.id)?.quantity ?? 0
   const canOrder = dish.available && settings.orderingEnabled
+  const blurb = dishMenuBlurb(dish)
 
   return (
     <li className="relative flex gap-4 border-b border-line py-5 last:border-b-0 sm:gap-5 xl:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
@@ -377,7 +390,11 @@ function MenuRow({ dish }: { dish: Dish }) {
               {formatPrice(dish.priceCents, settings.currency, settings.locale)}
             </span>
           </span>
-          <span className="mt-1 line-clamp-2 block text-[0.9375rem] leading-snug text-ink-soft">{dish.tagline || dish.description}</span>
+          {blurb ? (
+            <span className="mt-1.5 line-clamp-2 block text-[0.8125rem] leading-snug text-ink-soft sm:text-[0.875rem]">
+              {blurb}
+            </span>
+          ) : null}
           <span className="mt-2 flex flex-wrap items-center gap-1.5">
             {!dish.available ? (
               <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">Sold out</span>
@@ -395,22 +412,40 @@ function MenuRow({ dish }: { dish: Dish }) {
         </span>
       </button>
       {canOrder ? (
-        <button
-          type="button"
-          onClick={() => add(dish)}
-          aria-label={`Add ${dish.name} to order`}
-          className={cn(
-            "relative mt-1 grid size-11 shrink-0 place-items-center self-start rounded-full transition",
-            inCart ? "bg-ink text-paper" : "text-ink ring-1 ring-ink/20 hover:bg-ink hover:text-paper",
-          )}
-        >
-          <Plus className="size-5" />
-          {inCart ? (
-            <span className="tabular absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.6875rem] leading-5 font-semibold text-primary-foreground">
-              {inCart}
-            </span>
-          ) : null}
-        </button>
+        inCart > 0 ? (
+          <div
+            className="mt-1 flex h-11 shrink-0 items-center self-start rounded-full bg-ink text-paper ring-1 ring-ink/15"
+            aria-label={`${dish.name} quantity ${inCart}`}
+          >
+            <button
+              type="button"
+              onClick={() => setQuantity(dish.id, inCart - 1)}
+              className="grid size-11 place-items-center rounded-full transition hover:bg-paper/10"
+              aria-label={`Remove one ${dish.name}`}
+            >
+              <Minus className="size-4" />
+            </button>
+            <span className="tabular min-w-6 px-0.5 text-center text-sm font-semibold">{inCart}</span>
+            <button
+              type="button"
+              onClick={() => setQuantity(dish.id, inCart + 1)}
+              disabled={inCart >= MAX_QUANTITY}
+              className="grid size-11 place-items-center rounded-full transition hover:bg-paper/10 disabled:opacity-35"
+              aria-label={`Add one ${dish.name}`}
+            >
+              <Plus className="size-4" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => add(dish)}
+            aria-label={`Add ${dish.name} to order`}
+            className="mt-1 grid size-11 shrink-0 place-items-center self-start rounded-full text-ink ring-1 ring-ink/20 transition hover:bg-ink hover:text-paper"
+          >
+            <Plus className="size-5" />
+          </button>
+        )
       ) : null}
     </li>
   )

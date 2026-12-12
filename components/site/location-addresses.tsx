@@ -27,7 +27,7 @@ export function LocationAddresses({
       <p className={blockClassName}>
         {hasSecond ? (
           <>
-            <span className={subLabelClassName}>Corporate</span>
+            <span className={subLabelClassName}>Bhavanipuram</span>
             <br />
           </>
         ) : null}
@@ -37,7 +37,7 @@ export function LocationAddresses({
       </p>
       {hasSecond ? (
         <p className={blockClassName ? `${blockClassName} mt-4` : "mt-4"}>
-          <span className={subLabelClassName}>Location 02</span>
+          <span className={subLabelClassName}>Autonagar</span>
           <br />
           {settings.addressLine2}
         </p>

@@ -21,7 +21,16 @@ const LINKS = [
   { href: "/#visit", label: "Visit Ismail" },
 ]
 
-export function Wordmark({ className }: { className?: string }) {
+const MOBILE_MENU_PANEL =
+  "bg-brand-secondary text-brand-primary [--ink:var(--brand-primary)] [--ink-soft:color-mix(in_oklab,var(--brand-primary)_42%,#6b7280)] [--line:rgb(19_41_75_/_0.14)] [--paper:var(--brand-secondary)] [--bone:var(--brand-primary)] [--brand:#b5453a]"
+
+export function Wordmark({
+  className,
+  onSecondary = false,
+}: {
+  className?: string
+  onSecondary?: boolean
+}) {
   const { settings } = useStore()
   const logoBox = cn(
     "relative block h-[2.8125rem] shrink-0 sm:h-[3.125rem]",
@@ -36,7 +45,7 @@ export function Wordmark({ className }: { className?: string }) {
         <IsmailBiryaniFooterLogo
           role="img"
           aria-label={settings.name}
-          className="size-full text-brand-secondary"
+          className={cn("size-full", onSecondary ? "text-brand-primary" : "text-brand-secondary")}
         />
       </span>
     )
@@ -72,7 +81,7 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="fixed top-0 right-0 left-0 z-40 w-full max-w-[100vw]">
       <PromoStrip />
       <div
         className={cn(
@@ -129,31 +138,40 @@ export function SiteHeader() {
       </div>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="top" showCloseButton={false} className="border-0 bg-bone px-4 pt-3 pb-8">
+        <SheetContent
+          side="top"
+          showCloseButton={false}
+          className={cn("min-h-svh border-0 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10", MOBILE_MENU_PANEL)}
+        >
           <div className="flex h-12 items-center justify-between">
-            <SheetTitle className="text-ink">
-              <Wordmark />
+            <SheetTitle className="text-brand-primary">
+              <Wordmark onSecondary />
             </SheetTitle>
             <SheetClose
-              render={<button type="button" className="grid size-11 place-items-center rounded-full ring-1 ring-ink/15" />}
+              render={
+                <button
+                  type="button"
+                  className="grid size-11 place-items-center rounded-full text-brand-primary ring-1 ring-brand-primary/18"
+                />
+              }
             >
               <X className="size-5" />
               <span className="sr-only">Close navigation</span>
             </SheetClose>
           </div>
-          <nav aria-label="Mobile" className="mt-6 flex flex-col">
+          <nav aria-label="Mobile" className="mt-8 flex flex-col">
             {LINKS.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
                 onClick={() => setMenuOpen(false)}
-                className="border-b border-line py-4 font-display text-3xl text-ink"
+                className="border-b border-brand-primary/12 py-4 font-display text-3xl font-[400] tracking-[-0.02em] text-brand-primary"
               >
                 {l.label}
               </a>
             ))}
           </nav>
-          <OpenStatus className="mt-6" />
+          <OpenStatus className="mt-8 text-brand-primary/88" />
         </SheetContent>
       </Sheet>
     </header>

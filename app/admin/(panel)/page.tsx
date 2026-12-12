@@ -28,8 +28,8 @@ function SampleMenuCard({
     <div
       className={
         live
-          ? "mt-6 flex flex-col gap-4 rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center"
-          : "mt-6 flex flex-col gap-4 rounded-3xl bg-paper p-6 ring-1 ring-ink/8 sm:flex-row sm:items-center"
+          ? "mt-6 flex flex-col gap-4 rounded-xl bg-ink p-6 text-paper sm:flex-row sm:items-center"
+          : "mt-6 flex flex-col gap-4 rounded-xl bg-paper p-6 ring-1 ring-ink/8 sm:flex-row sm:items-center"
       }
     >
       <Sparkles className="size-6 shrink-0" />
@@ -152,7 +152,7 @@ function OverviewPage() {
       ) : null}
 
       {/* Ordering switch */}
-      <div className="mt-6 flex items-center gap-4 rounded-3xl bg-paper p-5 ring-1 ring-ink/8">
+      <div className="mt-6 flex items-center gap-4 rounded-xl bg-paper p-5 ring-1 ring-ink/8">
         <div className="flex-1">
           <p className="font-medium">Online ordering</p>
           <p className="text-sm text-ink-soft">
@@ -176,8 +176,8 @@ function OverviewPage() {
           { label: "Ready to hand over", value: counts.ready, href: "/admin/orders" },
           { label: "Today's orders", value: `${todays.length} · ${fmt(todays.reduce((n, o) => n + o.totalCents, 0))}` },
         ].map((s) => (
-          <div key={s.label} className={s.strong ? "rounded-3xl bg-brand p-5 text-primary-foreground" : "rounded-3xl bg-paper p-5 ring-1 ring-ink/8"}>
-            <dt className={s.strong ? "text-sm text-white/85" : "text-sm text-ink-soft"}>{s.label}</dt>
+          <div key={s.label} className={s.strong ? "rounded-xl bg-brand p-5 text-primary-foreground" : "rounded-xl bg-paper p-5 ring-1 ring-ink/8"}>
+            <dt className={s.strong ? "text-sm text-primary-foreground/80" : "text-sm text-ink-soft"}>{s.label}</dt>
             <dd className="tabular mt-2 font-display text-3xl">{s.value}</dd>
           </div>
         ))}
@@ -185,7 +185,7 @@ function OverviewPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* Active orders */}
-        <section className="rounded-3xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
+        <section className="rounded-xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl">Active orders</h2>
             <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm font-medium">
@@ -193,7 +193,7 @@ function OverviewPage() {
             </Link>
           </div>
           {active.length === 0 ? (
-            <p className="mt-6 rounded-2xl bg-bone px-5 py-8 text-center text-sm text-ink-soft">
+            <p className="mt-6 rounded-lg bg-bone px-5 py-8 text-center text-sm text-ink-soft">
               Nothing on the pass. {mode === "demo" ? "Place a demo order on the website to try the flow." : "New orders will appear here."}
             </p>
           ) : (
@@ -217,7 +217,7 @@ function OverviewPage() {
         </section>
 
         {/* Menu health */}
-        <section className="rounded-3xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
+        <section className="rounded-xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl">Menu</h2>
             <Link href="/admin/menu" className="inline-flex items-center gap-1 text-sm font-medium">
@@ -247,7 +247,7 @@ function OverviewPage() {
             </ul>
           )}
           {noPhoto.length ? (
-            <p className="mt-6 flex items-center gap-2 rounded-2xl bg-bone px-4 py-3 text-sm">
+            <p className="mt-6 flex items-center gap-2 rounded-lg bg-bone px-4 py-3 text-sm">
               <ImageOff className="size-4 text-ink-soft" />
               {noPhoto.length} {noPhoto.length === 1 ? "dish has" : "dishes have"} no photo yet.
             </p>

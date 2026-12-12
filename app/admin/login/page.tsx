@@ -9,7 +9,7 @@ export default function LoginPage() {
   // Demo Mode has no accounts: the demo dashboard is open and stores nothing on a server.
   if (!IS_LIVE) redirect("/admin")
   return (
-    <div className="grid min-h-svh place-items-center bg-bone px-4 py-16">
+    <div className="admin-secondary grid min-h-svh place-items-center bg-bone px-4 py-16 text-ink">
       <div className="w-full max-w-sm">
         <Link href="/" className="text-sm font-medium text-ink-soft hover:text-ink">
           ← Back to the website

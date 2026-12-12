@@ -49,7 +49,7 @@ It never resets the database, never repairs migration history, never deletes dat
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the Publishable key (`sb_publishable_…`; printed too) |
    | `SUPABASE_SECRET_KEY` | the Secret key (`sb_secret_…`). Copy it yourself from **Project Settings → API Keys**. Server only: never share it or put it in code |
    | `TRUSTED_PROXY` | `hostinger` |
-   | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://harbourkitchen.ie` |
+   | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://www.ismailbiryani.com` |
 
 2. **Redeploy.** The public values are built into the site, so every change needs a rebuild.
 3. Open `/admin` on your site, sign in with your owner account and click **Import sample menu**. It copies the restaurant in `lib/seed.ts` (with your changes from step 3) into your database. Or start from an empty menu.

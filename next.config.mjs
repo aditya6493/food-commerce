@@ -106,6 +106,11 @@ const nextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Next 16 defaults to local images without query strings. Dish photos may use ?v= for cache busting.
+    localPatterns: [
+      { pathname: "/images/**" },
+      { pathname: "/**", search: "" },
+    ],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],

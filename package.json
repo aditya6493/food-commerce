@@ -8,6 +8,8 @@
     "start": "next start",
     "setup": "node scripts/setup.mjs",
     "import-menu": "npx tsx scripts/import-menu.ts",
+    "sync-settings": "npx tsx scripts/sync-seed-settings.ts",
+    "sync-hero-image": "npx tsx scripts/sync-hero-dish-image.ts",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

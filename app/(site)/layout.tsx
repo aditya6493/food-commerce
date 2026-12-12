@@ -22,7 +22,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             Skip to content
           </a>
           <SiteHeader />
-          <main id="main">{children}</main>
+          <main id="main" className="overflow-x-clip">
+            {children}
+          </main>
           <SiteFooter />
           <CartSheet />
         </DishDialogProvider>

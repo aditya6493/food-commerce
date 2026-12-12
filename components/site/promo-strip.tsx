@@ -1,8 +1,10 @@
 "use client"
 
-import { ArrowUpRight } from "lucide-react"
 import { useEffect } from "react"
 import { useStore } from "@/components/providers/store-provider"
+import { cn } from "@/lib/utils"
+
+const PROMO_STRIP_H = "2.75rem"
 
 /** Top-of-site offer bar; hidden when promo text is empty. */
 export function PromoStrip() {
@@ -12,7 +14,7 @@ export function PromoStrip() {
   const visible = text.length > 0
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--site-promo-h", visible ? "2.75rem" : "0px")
+    document.documentElement.style.setProperty("--site-promo-h", visible ? PROMO_STRIP_H : "0px")
     document.documentElement.classList.toggle("has-promo-strip", visible)
     return () => {
       document.documentElement.style.setProperty("--site-promo-h", "0px")
@@ -22,22 +24,44 @@ export function PromoStrip() {
 
   if (!visible) return null
 
-  const inner = (
-    <>
-      <span className="line-clamp-2 text-pretty sm:line-clamp-1">{text}</span>
-      {link ? <ArrowUpRight className="size-3.5 shrink-0 opacity-80" aria-hidden /> : null}
-    </>
+  const rowClass =
+    "whitespace-nowrap text-[0.8125rem] font-medium leading-none text-brand-primary sm:text-sm"
+
+  const mobileMarquee = (
+    <div className="flex h-[2.75rem] items-center overflow-hidden sm:hidden">
+      <div
+        className={cn(
+          "flex w-max items-center motion-safe:animate-[promo-marquee_32s_linear_infinite]",
+          "motion-reduce:animate-none motion-reduce:max-w-full motion-reduce:overflow-x-auto motion-reduce:[scrollbar-width:none]",
+        )}
+      >
+        <span className={cn(rowClass, "px-4")}>{text}</span>
+        <span aria-hidden className={cn(rowClass, "pl-8")}>
+          {text}
+        </span>
+      </div>
+    </div>
+  )
+
+  const desktop = (
+    <span className="line-clamp-1 px-4 text-center text-[0.8125rem] font-medium text-brand-primary sm:text-sm">
+      {text}
+    </span>
   )
 
   return (
-    <div className="flex h-[2.75rem] items-center bg-brand-secondary text-brand-primary">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-center px-4 text-center text-[0.8125rem] font-semibold tracking-[0.01em] sm:px-8 sm:text-sm lg:px-12">
+    <div className="bg-brand-secondary">
+      <div className="mx-auto max-w-[1440px] sm:px-8 lg:px-12">
         {link ? (
-          <a href={link} className="inline-flex max-w-full items-center justify-center gap-1.5 hover:underline underline-offset-2">
-            {inner}
+          <a href={link} className="block hover:underline underline-offset-2">
+            {mobileMarquee}
+            <div className="hidden h-[2.75rem] items-center justify-center sm:flex">{desktop}</div>
           </a>
         ) : (
-          <p className="inline-flex max-w-full items-center justify-center gap-1.5">{inner}</p>
+          <>
+            {mobileMarquee}
+            <p className="hidden h-[2.75rem] items-center justify-center sm:flex">{desktop}</p>
+          </>
         )}
       </div>
     </div>

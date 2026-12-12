@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Fraunces, Instrument_Sans } from "next/font/google"
 import { Toaster } from "sonner"
+import { HERO_BIRYANI_IMAGE } from "@/lib/dish-images"
 import { getStorefrontData } from "@/lib/data/storefront"
 import "./globals.css"
 
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description: settings.description,
-      images: [{ url: "/images/dishes/beef-biryani.png", width: 1000, height: 1000 }],
+      images: [{ url: HERO_BIRYANI_IMAGE, width: 655, height: 655 }],
       type: "website",
     },
   }

@@ -1,12 +1,45 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ComponentType, ReactNode } from "react"
 import { ExternalLink, LayoutGrid, Loader2, LogOut, ReceiptText, RotateCcw, Settings2, UtensilsCrossed } from "lucide-react"
 import { signOut } from "@/app/admin/actions"
+import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
+import { isDefaultLogoUrl } from "@/lib/brand"
+import type { Settings } from "@/lib/types"
 import { useAdmin } from "./admin-provider"
 import { cn } from "@/lib/utils"
+
+function AdminBrand({ settings, className }: { settings?: Settings; className?: string }) {
+  const name = settings?.name ?? "Restaurant"
+  const box = cn(
+    "relative block h-[2.5rem] w-[calc(2.5rem*514/183)] max-w-[11.5rem]",
+    className,
+  )
+
+  if (isDefaultLogoUrl(settings?.logoUrl)) {
+    return (
+      <IsmailBiryaniFooterLogo role="img" aria-label={name} className={cn(box, "text-ink")} />
+    )
+  }
+
+  const src = settings!.logoUrl!
+  const vector = src.endsWith(".svg")
+  return (
+    <span className={cn(box, !vector && "w-36")}>
+      <Image
+        src={src}
+        alt={name}
+        fill
+        sizes="184px"
+        unoptimized={src.startsWith("data:") || vector}
+        className="object-contain object-left"
+      />
+    </span>
+  )
+}
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
@@ -22,12 +55,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href))
 
   return (
-    <div className="min-h-svh bg-bone lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div className="admin-secondary min-h-svh bg-bone text-ink lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       {/* Sidebar */}
       <aside className="sticky top-0 hidden h-svh flex-col border-r border-line bg-paper px-4 py-5 lg:flex">
-        <Link href="/admin" className="px-2">
-          <span className="font-display text-2xl italic">{data?.settings.name ?? "Restaurant"}</span>
-          <span className="eyebrow mt-1 block text-ink-soft">Kitchen dashboard</span>
+        <Link href="/admin" className="block px-2">
+          <AdminBrand settings={data?.settings} />
+          <span className="eyebrow mt-3 block text-ink-soft">Kitchen dashboard</span>
         </Link>
         <nav aria-label="Dashboard" className="mt-8 flex flex-col gap-1">
           {NAV.map((n) => (
@@ -43,7 +76,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <n.icon className="size-[1.1rem]" />
               {n.label}
               {n.href === "/admin/orders" && newCount ? (
-                <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-primary-foreground">
+                <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-primary-foreground ring-2 ring-paper">
                   {newCount}
                 </span>
               ) : null}
@@ -96,7 +129,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
         {/* Mobile top bar */}
         <div className="flex h-14 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
-          <span className="font-display text-xl italic">{data?.settings.name ?? "Dashboard"}</span>
+          <Link href="/admin" aria-label={data?.settings.name ?? "Dashboard"}>
+            <AdminBrand settings={data?.settings} className="h-8 w-[calc(2rem*514/183)] max-w-[9rem]" />
+          </Link>
           <div className="flex items-center gap-1">
             <a href="/" target="_blank" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="View website">
               <ExternalLink className="size-4" />
@@ -134,7 +169,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <n.icon className="size-5" />
             {n.label}
             {n.href === "/admin/orders" && newCount ? (
-              <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-primary-foreground">
+              <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-primary-foreground ring-2 ring-paper">
                 {newCount}
               </span>
             ) : null}

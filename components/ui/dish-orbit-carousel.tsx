@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { gsap } from "gsap"
 import { ArrowLeft, ArrowRight } from "lucide-react"
+import { dishPlateRingText } from "@/components/site/dish-plate-stage"
 import { cn } from "@/lib/utils"
 import { REDUCED_MOTION_QUERY, SCROLL_STAGE_QUERY, useMediaQuery } from "@/hooks/use-media-query"
 
@@ -50,17 +51,11 @@ export type DishOrbitCarouselProps = {
   id?: string
 }
 
+const PLACEMAT_COLOR = "var(--brand-secondary)"
+
 const SCROLL_PER_DISH_SVH = 62
 const SWING = 62 // degrees around the pivot below the plate
 const SPIN = 110 // degrees the plate turns on itself while it swings
-
-function ringText(words: string[]) {
-  const base = (words.length ? words : ["Seasonal", "Cooked over fire"]).join("  ·  ").toUpperCase()
-  // Repeat until it comfortably wraps the full circle.
-  let out = base
-  while (out.length < 90) out += "  ·  " + base
-  return out + "  ·  "
-}
 
 export function DishOrbitCarousel({
   dishes,
@@ -127,10 +122,8 @@ export function DishOrbitCarousel({
         gsap.set(p.tagline, { autoAlpha: 1, y: 0 })
       }
       const accent = dishesRef.current[to]?.accent
-      if (accent) {
-        gsap.set(discRef.current, { backgroundColor: accent })
-        gsap.set(rootRef.current, { "--tint": accent })
-      }
+      gsap.set(discRef.current, { backgroundColor: PLACEMAT_COLOR })
+      if (accent) gsap.set(rootRef.current, { "--tint": accent })
       shown.current = to
     },
     [n, parts],
@@ -155,7 +148,6 @@ export function DishOrbitCarousel({
         })
         tlRef.current = tl
         tl.to([a.plate, a.ring, a.text, a.detail], { autoAlpha: 0, duration: 0.18 }, 0)
-          .to(discRef.current, { backgroundColor: accent, duration: 0.3 }, 0)
           .to(rootRef.current, { "--tint": accent, duration: 0.3 }, 0)
           .fromTo([b.plate, b.ring, b.text, b.detail], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.22 }, 0.12)
         return
@@ -183,12 +175,8 @@ export function DishOrbitCarousel({
       tl.to(a.ring, { autoAlpha: 0, rotation: -14 * d, duration: 0.4, ease: "power1.in" }, 0)
         .fromTo(b.ring, { autoAlpha: 0, rotation: 14 * d }, { autoAlpha: 1, rotation: 0, duration: 0.9, ease: "power2.out" }, 0.45)
 
-      // Placemat and section tint take the new colour.
-      tl.to(discRef.current, { backgroundColor: accent, duration: 1, ease: "power1.inOut" }, 0.1).to(
-        rootRef.current,
-        { "--tint": accent, duration: 1, ease: "power1.inOut" },
-        0.1,
-      )
+      // Section tint takes the new dish colour; placemat stays brand secondary.
+      tl.to(rootRef.current, { "--tint": accent, duration: 1, ease: "power1.inOut" }, 0.1)
 
       // Title: words drop out of their masks, the new ones rise in.
       tl.to(a.words, { yPercent: -110, duration: 0.42, stagger: 0.035, ease: "power2.in" }, 0)
@@ -347,7 +335,7 @@ export function DishOrbitCarousel({
     >
       <div
         ref={rootRef}
-        className="relative scrolly:sticky scrolly:top-0 scrolly:h-svh scrolly:overflow-hidden"
+        className="relative overflow-x-clip scrolly:sticky scrolly:top-0 scrolly:h-svh scrolly:overflow-hidden"
         style={{ "--tint": dishes[0].accent } as CSSProperties}
       >
         {/* Section wash: a whisper of the dish colour over the paper. */}
@@ -438,8 +426,7 @@ export function DishOrbitCarousel({
               <div
                 ref={discRef}
                 aria-hidden
-                className="absolute inset-[-6%] translate-x-[4%] translate-y-[3%] rounded-full"
-                style={{ backgroundColor: dishes[0].accent }}
+                className="absolute inset-[-11%] translate-x-[4%] translate-y-[3%] rounded-full bg-brand-secondary"
               />
               {/* Ingredient rings */}
               {dishes.map((dish, i) => (
@@ -456,9 +443,9 @@ export function DishOrbitCarousel({
                     <defs>
                       <path id={`ring-${dish.id}`} d="M50,50 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
                     </defs>
-                    <text className="fill-ink/55 text-[2.55px] font-semibold tracking-[0.18em]">
+                    <text className="fill-brand-primary/52 text-[2.55px] font-semibold tracking-[0.18em]">
                       <textPath href={`#ring-${dish.id}`} textLength={289} lengthAdjust="spacing">
-                        {ringText(dish.ring)}
+                        {dishPlateRingText()}
                       </textPath>
                     </text>
                   </svg>
@@ -508,7 +495,7 @@ export function DishOrbitCarousel({
                     aria-label="Previous dish"
                     className="grid size-12 place-items-center rounded-full bg-paper text-ink shadow-md ring-1 ring-ink/10 transition disabled:opacity-0"
                   >
-                    <ArrowLeft className="size-5" />
+                    <ArrowLeft className="size-5 motion-safe:animate-[carousel-arrow-nudge-left_1.8s_ease-in-out_infinite] motion-reduce:animate-none" />
                   </button>
                   <button
                     type="button"
@@ -517,7 +504,7 @@ export function DishOrbitCarousel({
                     aria-label="Next dish"
                     className="grid size-12 place-items-center rounded-full bg-paper text-ink shadow-md ring-1 ring-ink/10 transition disabled:opacity-0"
                   >
-                    <ArrowRight className="size-5" />
+                    <ArrowRight className="size-5 motion-safe:animate-[carousel-arrow-nudge-right_1.8s_ease-in-out_infinite] motion-reduce:animate-none" />
                   </button>
                 </div>
               ) : null}

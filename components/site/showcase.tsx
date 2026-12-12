@@ -51,7 +51,7 @@ export function Showcase() {
 
   return (
     <div id="plates">
-      <h2 className="sr-only">Tonight&apos;s plates</h2>
+      <h2 className="sr-only">Ismail Specials</h2>
       <DishOrbitCarousel
         key={key}
         dishes={items}
