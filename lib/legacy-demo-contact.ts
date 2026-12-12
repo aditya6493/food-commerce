@@ -6,6 +6,10 @@ const LEGACY_STORY_TITLE = "One fire, one counter, a very short menu."
 const LEGACY_ISMAIL_STORY_TITLE = "The Ismail story"
 const LEGACY_PHONE = "+353 91 555 0142"
 const LEGACY_EMAIL = "hello@ismail-biryani.com"
+const LEGACY_DESCRIPTION =
+  "Ismail Biryani serves veg, egg, and non-veg biryani, tandoori, curries, and Chinese plates from two Vijayawada locations. Order for pickup or delivery."
+const LEGACY_HERO_INTRO =
+  "Slow-cooked biryani, honest spice, made the Ismail way. From family packs to tandoori and curries — veg, egg, and non-veg across Vijayawada."
 
 function isLegacyPhone(phone: string): boolean {
   const digits = phone.replace(/\D/g, "")
@@ -63,6 +67,14 @@ export function upgradeLegacyDemoContact(settings: Settings): Settings {
 
   if (next.heroTitle === "Slow-cooked biryani, honest spice, made the Ismail way.") {
     next = { ...next, heroTitle: seedSettings.heroTitle, heroIntro: seedSettings.heroIntro }
+  }
+
+  if (next.description === LEGACY_DESCRIPTION) {
+    next = { ...next, description: seedSettings.description }
+  }
+
+  if (next.heroIntro === LEGACY_HERO_INTRO) {
+    next = { ...next, heroIntro: seedSettings.heroIntro }
   }
 
   return next

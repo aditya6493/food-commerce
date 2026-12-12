@@ -3,8 +3,10 @@ import { DATA_MODE } from "@/lib/env"
 import { StoreProvider } from "@/components/providers/store-provider"
 import { CartProvider } from "@/components/providers/cart-provider"
 import { DishDialogProvider } from "@/components/providers/dish-dialog-provider"
+import { ReserveTableProvider } from "@/components/providers/reserve-table-provider"
 import { SiteHeader } from "@/components/site/site-header"
 import { SiteFooter } from "@/components/site/site-footer"
+import { SiteMobileNav } from "@/components/site/site-mobile-nav"
 import { CartSheet } from "@/components/site/cart-sheet"
 import { BrandStyle } from "@/components/site/site-chrome"
 
@@ -14,6 +16,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     <StoreProvider initial={data} mode={DATA_MODE}>
       <CartProvider>
         <DishDialogProvider>
+          <ReserveTableProvider>
           <BrandStyle />
           <a
             href="#main"
@@ -26,7 +29,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
+          <SiteMobileNav />
           <CartSheet />
+          </ReserveTableProvider>
         </DishDialogProvider>
       </CartProvider>
     </StoreProvider>

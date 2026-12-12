@@ -142,6 +142,29 @@ export type Order = {
   demo?: boolean
 }
 
+export const RESERVATION_LOCATIONS = ["bhavanipuram", "autonagar"] as const
+export type ReservationLocation = (typeof RESERVATION_LOCATIONS)[number]
+
+export const RESERVATION_STATUSES = ["new", "confirmed", "cancelled", "completed"] as const
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
+
+export type TableReservation = {
+  id: string
+  number: string
+  status: ReservationStatus
+  customerName: string
+  phone: string
+  email: string
+  partySize: number
+  location: ReservationLocation
+  reservedDate: string
+  reservedTime: string
+  notes: string
+  createdAt: string
+  updatedAt: string
+  demo?: boolean
+}
+
 export type StorefrontData = {
   settings: Settings
   categories: Category[]

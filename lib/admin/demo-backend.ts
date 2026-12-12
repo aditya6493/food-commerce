@@ -4,6 +4,8 @@ import { categoryInputSchema, dishInputSchema, settingsSchema } from "@/lib/admi
 import { fieldErrors } from "@/lib/checkout-schema"
 import { defaultDemoDb, demoId, readDemoDb, writeDemoDb, type DemoDb } from "@/lib/demo-db"
 import { canTransition, STATUS_LABELS } from "@/lib/order-status"
+import { canTransitionReservation, RESERVATION_STATUS_LABELS } from "@/lib/reservation-status"
+import type { ReservationStatus } from "@/lib/types"
 import type { AdminBackend, Result } from "./backend"
 
 const ok = <T,>(data: T): Result<T> => ({ ok: true, data })
@@ -24,11 +26,21 @@ export const demoBackend: AdminBackend = {
 
   async load() {
     const db = current()
-    return ok({ settings: db.settings, categories: db.categories, dishes: db.dishes, orders: db.orders })
+    return ok({
+      settings: db.settings,
+      categories: db.categories,
+      dishes: db.dishes,
+      orders: db.orders,
+      reservations: db.reservations ?? [],
+    })
   },
 
   async loadOrders() {
     return ok(current().orders)
+  },
+
+  async loadReservations() {
+    return ok(current().reservations ?? [])
   },
 
   async saveDish(input) {
@@ -79,6 +91,21 @@ export const demoBackend: AdminBackend = {
     return commit({ ...db, categories: db.categories.map((c) => ({ ...c, position: pos.get(c.id) ?? c.position })) })
   },
 
+  async updateReservationStatus(id, status: ReservationStatus) {
+    const db = current()
+    const reservation = (db.reservations ?? []).find((r) => r.id === id)
+    if (!reservation) return fail("That reservation no longer exists.")
+    if (!canTransitionReservation(reservation.status, status)) {
+      return fail(
+        `A reservation that is ${RESERVATION_STATUS_LABELS[reservation.status].toLowerCase()} can't be marked ${RESERVATION_STATUS_LABELS[status].toLowerCase()}.`,
+      )
+    }
+    const next = { ...reservation, status, updatedAt: new Date().toISOString() }
+    const reservations = (db.reservations ?? []).map((r) => (r.id === id ? next : r))
+    const res = writeDemoDb({ ...db, reservations })
+    return res.ok ? ok(next) : fail(res.message)
+  },
+
   async updateOrderStatus(id, status) {
     const db = current()
     const order = db.orders.find((o) => o.id === id)
@@ -121,6 +148,7 @@ export const demoBackend: AdminBackend = {
       ...fresh,
       settings: { ...fresh.settings, ...db.settings },
       orders: db.orders,
+      reservations: db.reservations ?? [],
       edited: true,
     }
     const res = writeDemoDb(next)

@@ -1,17 +1,18 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDown, Minus, Plus } from "lucide-react"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import type { MenuGroup } from "@/lib/menu-section"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
-import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import { formatPrice } from "@/lib/money"
 import { DIETARY_LABELS } from "@/lib/labels"
 import { dishMenuBlurb } from "@/lib/dish-menu-blurb"
 import { buildMenuGroups } from "@/lib/menu-section"
+import { dishPath } from "@/lib/site-links"
 import {
   MENU_STREAM_FILTER_LABELS,
   MENU_STREAM_FILTERS,
@@ -364,16 +365,15 @@ function MenuCategoryBlock({
 function MenuRow({ dish }: { dish: Dish }) {
   const { settings } = useStore()
   const { add, setQuantity, lines } = useCart()
-  const { openDish } = useDishDialog()
   const inCart = lines.find((l) => l.dishId === dish.id)?.quantity ?? 0
   const canOrder = dish.available && settings.orderingEnabled
   const blurb = dishMenuBlurb(dish)
 
   return (
     <li className="relative flex gap-4 border-b border-line py-5 last:border-b-0 sm:gap-5 xl:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
-      <button
-        type="button"
-        onClick={() => openDish(dish.id)}
+      <Link
+        href={dishPath(dish.id)}
+        scroll={false}
         className="flex min-w-0 flex-1 gap-4 text-left sm:gap-5"
         aria-label={`${dish.name}. View details`}
       >
@@ -410,7 +410,7 @@ function MenuRow({ dish }: { dish: Dish }) {
             ))}
           </span>
         </span>
-      </button>
+      </Link>
       {canOrder ? (
         inCart > 0 ? (
           <div

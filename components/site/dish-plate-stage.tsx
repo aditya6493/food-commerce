@@ -27,6 +27,8 @@ type DishPlateStageProps = {
   plateSpin?: boolean
   /** Slow rotation on the ingredient ring (showcase default). */
   ringSpin?: boolean
+  /** When true, spin runs from `lg` up only (hero mobile stays still). */
+  spinFromLg?: boolean
   /** Hero (navy page): secondary cream. Light bands use `fill-brand-primary/52` instead. */
   ringTextClassName?: string
   onPlateClick?: () => void
@@ -45,6 +47,7 @@ export function DishPlateStage({
   className,
   plateSpin = false,
   ringSpin = true,
+  spinFromLg = false,
   ringTextClassName = "fill-brand-secondary",
   onPlateClick,
   plateLabel,
@@ -52,8 +55,19 @@ export function DishPlateStage({
 }: DishPlateStageProps) {
   const ringPathId = useId().replace(/:/g, "")
 
+  const plateSpinClass = plateSpin
+    ? spinFromLg
+      ? "max-lg:![animation:none] lg:motion-safe:animate-plate-spin"
+      : "motion-safe:animate-plate-spin"
+    : undefined
+  const ringSpinClass = ringSpin
+    ? spinFromLg
+      ? "max-lg:![animation:none] lg:motion-safe:animate-ring-spin"
+      : "motion-safe:animate-ring-spin"
+    : undefined
+
   const plateInner = (
-    <div className={cn("plate-frame size-full", plateSpin && "motion-safe:animate-plate-spin")}>
+    <div className={cn("plate-frame size-full", plateSpinClass)}>
       <div data-plate-img className="plate relative size-full bg-paper">
         {imageUrl ? (
           <Image
@@ -83,7 +97,7 @@ export function DishPlateStage({
       <div aria-hidden className="absolute inset-[-13%] max-lg:inset-[-7%]">
         <svg
           viewBox="0 0 100 100"
-          className={cn("size-full", ringSpin && "motion-safe:animate-ring-spin")}
+          className={cn("size-full", ringSpinClass)}
         >
           <defs>
             <path id={ringPathId} d="M50,50 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />

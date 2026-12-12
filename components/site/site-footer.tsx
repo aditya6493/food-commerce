@@ -2,19 +2,21 @@
 
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, Navigation } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
 import { Wordmark } from "@/components/site/site-header"
 import { IsmailBiryaniWordmarkWide } from "@/components/site/ismail-biryani-wordmark-wide"
 import { OpenStatus } from "@/components/site/open-status"
+import { directionsHref, SITE_PATHS, telHref } from "@/lib/site-links"
 import { getPublicSiteHost, getPublicSiteOrigin } from "@/lib/site-url"
 import { cn } from "@/lib/utils"
 
 const EXPLORE = [
-  { href: "/#plates", label: "Ismail Specials" },
-  { href: "/#menu", label: "Full menu" },
-  { href: "/#story", label: "Our story" },
-  { href: "/#visit", label: "Visit & hours" },
+  { href: SITE_PATHS.plates, label: "Ismail Specials" },
+  { href: SITE_PATHS.menu, label: "Full menu" },
+  { href: SITE_PATHS.story, label: "Our story" },
+  { href: SITE_PATHS.visit, label: "Visit & hours" },
+  { href: SITE_PATHS.reserve, label: "Reserve a table" },
 ] as const
 
 function FooterLink({
@@ -89,7 +91,8 @@ export function SiteFooter() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the current year must not be rendered on the server
   useEffect(() => setYear(new Date().getFullYear()), [])
 
-  const tel = settings.phone?.replace(/[^\d+]/g, "")
+  const callUrl = telHref(settings.phone)
+  const directionsUrl = directionsHref(settings.mapUrl)
   const siteOrigin = getPublicSiteOrigin()
   const siteHost = getPublicSiteHost()
   const cityShort = settings.city.split(",")[0]?.trim() || settings.city
@@ -128,7 +131,7 @@ export function SiteFooter() {
                 <div>
                   <p className="text-[0.625rem] font-bold tracking-[0.2em] text-ink/52 uppercase">Call</p>
                   <a
-                    href={tel ? `tel:${tel}` : undefined}
+                    href={callUrl}
                     className="mt-1.5 block font-display text-[clamp(1.65rem,3.2vw,2.35rem)] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums transition hover:text-ink/85"
                   >
                     {settings.phone}
@@ -229,12 +232,52 @@ export function SiteFooter() {
         />
       </div>
 
-      <div className="mx-auto flex max-w-[1440px] flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-6 text-[0.6875rem] tracking-wide text-ink/38 uppercase sm:px-8 lg:px-12">
-        <p className="min-w-0 normal-case tracking-normal">
-          © {year ?? ""} {settings.name}
-          {cityShort ? ` · ${cityShort}` : ""}
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-6 sm:px-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-4 lg:gap-y-2 lg:px-12">
+        <p className="min-w-0 text-center text-[0.6875rem] tracking-wide text-ink/38 uppercase lg:text-left">
+          <span className="normal-case tracking-normal">
+            © {year ?? ""} {settings.name}
+            {cityShort ? ` · ${cityShort}` : ""}
+          </span>
         </p>
-        <Link href="/admin" className="shrink-0 normal-case tracking-normal transition hover:text-ink/65">
+        <nav
+          aria-label="Mobile footer links"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.75rem] font-semibold text-ink/72 lg:hidden"
+        >
+          <Link href={SITE_PATHS.home} className="transition hover:text-ink">
+            Home
+          </Link>
+          <Link href={SITE_PATHS.menu} className="transition hover:text-ink">
+            Menu
+          </Link>
+          <Link href={SITE_PATHS.reserve} className="transition hover:text-ink">
+            Book
+          </Link>
+          {settings.mapUrl ? (
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition hover:text-ink"
+            >
+              <Navigation className="size-3.5" strokeWidth={2.25} aria-hidden />
+              Directions
+            </a>
+          ) : (
+            <Link href={SITE_PATHS.visit} className="inline-flex items-center gap-1 transition hover:text-ink">
+              <Navigation className="size-3.5" strokeWidth={2.25} aria-hidden />
+              Visit
+            </Link>
+          )}
+          {callUrl ? (
+            <a href={callUrl} className="transition hover:text-ink">
+              Call
+            </a>
+          ) : null}
+        </nav>
+        <Link
+          href="/admin"
+          className="shrink-0 text-center text-[0.6875rem] normal-case tracking-normal text-ink/38 transition hover:text-ink/65 lg:text-left"
+        >
           {mode === "demo" ? "Demo dashboard" : "Staff login"}
         </Link>
       </div>

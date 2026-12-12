@@ -2,7 +2,7 @@
 
 import { upgradeLegacyDemoContact } from "./legacy-demo-contact"
 import { seedStorefront } from "./seed"
-import type { Category, Dish, Order, Settings } from "./types"
+import type { Category, Dish, Order, Settings, TableReservation } from "./types"
 
 /**
  * Demo Mode "database": lives in this browser's localStorage only.
@@ -20,6 +20,7 @@ export type DemoDb = {
   categories: Category[]
   dishes: Dish[]
   orders: Order[]
+  reservations: TableReservation[]
   /** true once the visitor has edited anything in the demo dashboard */
   edited: boolean
 }
@@ -41,6 +42,7 @@ export function defaultDemoDb(): DemoDb {
     settings: structuredClone(seedStorefront.settings),
     ...menuFromSeed(),
     orders: [],
+    reservations: [],
     edited: false,
   }
 }
@@ -66,6 +68,7 @@ export function readDemoDb(): DemoDb | null {
     let db = syncMenuRevision({
       ...parsed,
       settings,
+      reservations: Array.isArray(parsed.reservations) ? parsed.reservations : [],
     })
     if (
       db.menuRevision !== parsed.menuRevision ||

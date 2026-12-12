@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ComponentType, ReactNode } from "react"
-import { ExternalLink, LayoutGrid, Loader2, LogOut, ReceiptText, RotateCcw, Settings2, UtensilsCrossed } from "lucide-react"
+import { CalendarDays, ExternalLink, LayoutGrid, Loader2, LogOut, ReceiptText, RotateCcw, Settings2, UtensilsCrossed } from "lucide-react"
 import { signOut } from "@/app/admin/actions"
 import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
 import { isDefaultLogoUrl } from "@/lib/brand"
@@ -44,6 +44,7 @@ function AdminBrand({ settings, className }: { settings?: Settings; className?: 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
   { href: "/admin/orders", label: "Orders", icon: ReceiptText },
+  { href: "/admin/reservations", label: "Reservations", icon: CalendarDays },
   { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin/settings", label: "Settings", icon: Settings2 },
 ]
@@ -52,6 +53,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { mode, data, resetDemo } = useAdmin()
   const pathname = usePathname()
   const newCount = data?.orders.filter((o) => o.status === "new").length ?? 0
+  const newResCount = data?.reservations.filter((r) => r.status === "new").length ?? 0
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href))
 
   return (
@@ -78,6 +80,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {n.href === "/admin/orders" && newCount ? (
                 <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-primary-foreground ring-2 ring-paper">
                   {newCount}
+                </span>
+              ) : null}
+              {n.href === "/admin/reservations" && newResCount ? (
+                <span className="tabular ml-auto grid min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs leading-6 font-semibold text-primary-foreground ring-2 ring-paper">
+                  {newResCount}
                 </span>
               ) : null}
             </Link>
@@ -154,7 +161,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Mobile tab bar */}
       <nav
         aria-label="Dashboard"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {NAV.map((n) => (
           <Link
@@ -167,10 +174,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
             )}
           >
             <n.icon className="size-5" />
-            {n.label}
+            <span className="max-w-[4.5rem] truncate">{n.label}</span>
             {n.href === "/admin/orders" && newCount ? (
               <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-primary-foreground ring-2 ring-paper">
                 {newCount}
+              </span>
+            ) : null}
+            {n.href === "/admin/reservations" && newResCount ? (
+              <span className="tabular absolute top-2 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-5 font-semibold text-primary-foreground ring-2 ring-paper">
+                {newResCount}
               </span>
             ) : null}
             {isActive(n.href) ? <span className="absolute top-0 h-0.5 w-8 rounded-full bg-ink" /> : null}

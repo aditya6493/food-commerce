@@ -1,12 +1,13 @@
 "use client"
 
+import Link from "next/link"
 import { useMemo } from "react"
 import { Plus } from "lucide-react"
 import { DishOrbitCarousel, type OrbitDish } from "@/components/ui/dish-orbit-carousel"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
-import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { formatPrice } from "@/lib/money"
+import { dishPath } from "@/lib/site-links"
 import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
 import type { Dish } from "@/lib/types"
 
@@ -16,8 +17,6 @@ const SHOWCASE_BIRYANI_LIMIT = 5
 export function Showcase() {
   const { categories, dishes, settings } = useStore()
   const { add } = useCart()
-  const { openDish } = useDishDialog()
-
   const picked = useMemo(() => {
     const biryaniCategoryIds = new Set(
       categories.filter((c) => /biryani/i.test(c.name)).map((c) => c.id),
@@ -97,13 +96,13 @@ export function Showcase() {
                     {d.available ? "Online ordering paused" : "Sold out tonight"}
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={() => openDish(d.id)}
+                <Link
+                  href={dishPath(d.id)}
+                  scroll={false}
                   className="inline-flex h-12 items-center rounded-full px-5 text-[0.9375rem] font-medium text-ink ring-1 ring-ink/20 transition hover:bg-ink/5"
                 >
                   Ingredients & allergens
-                </button>
+                </Link>
               </div>
             </div>
           )

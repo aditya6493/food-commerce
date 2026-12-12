@@ -8,7 +8,7 @@ import { demoBackend } from "@/lib/admin/demo-backend"
 import { liveBackend } from "@/lib/admin/live-backend"
 import { clearDemoDb, subscribeDemoDb } from "@/lib/demo-db"
 import type { CategoryInput, DishInput } from "@/lib/admin-schemas"
-import type { Category, Dish, Order, OrderStatus, Settings } from "@/lib/types"
+import type { Category, Dish, Order, OrderStatus, ReservationStatus, Settings, TableReservation } from "@/lib/types"
 
 type State =
   | { status: "loading" }
@@ -22,7 +22,9 @@ type Admin = {
   data: AdminSnapshot | null
   reload: () => Promise<void>
   refreshOrders: () => Promise<void>
+  refreshReservations: () => Promise<void>
   lastOrderCheck: Date | null
+  lastReservationCheck: Date | null
   saveDish: (input: DishInput) => Promise<Result<Dish>>
   deleteDish: (id: string) => Promise<Result>
   moveDish: (id: string, dir: -1 | 1) => Promise<void>
@@ -31,6 +33,7 @@ type Admin = {
   deleteCategory: (id: string) => Promise<Result>
   moveCategory: (id: string, dir: -1 | 1) => Promise<void>
   setOrderStatus: (order: Order, status: OrderStatus) => Promise<Result<Order>>
+  setReservationStatus: (reservation: TableReservation, status: ReservationStatus) => Promise<Result<TableReservation>>
   saveSettings: (settings: Settings) => Promise<Result<Settings>>
   resetDemo: () => Promise<void>
 }
@@ -43,7 +46,9 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
   const router = useRouter()
   const [state, setState] = useState<State>({ status: "loading" })
   const [lastOrderCheck, setLastOrderCheck] = useState<Date | null>(null)
+  const [lastReservationCheck, setLastReservationCheck] = useState<Date | null>(null)
   const knownOrders = useRef<Set<string> | null>(null)
+  const knownReservations = useRef<Set<string> | null>(null)
 
   const data = state.status === "ready" ? state.data : null
   const update = useCallback((fn: (d: AdminSnapshot) => AdminSnapshot) => {
@@ -61,7 +66,9 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     const res = await backend.load()
     if (res.ok) {
       knownOrders.current = new Set(res.data.orders.map((o) => o.id))
+      knownReservations.current = new Set(res.data.reservations.map((r) => r.id))
       setLastOrderCheck(new Date())
+      setLastReservationCheck(new Date())
       setState({ status: "ready", data: res.data })
     } else {
       handleAuth(res.message)
@@ -90,24 +97,52 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     update((d) => ({ ...d, orders: res.data }))
   }, [backend, handleAuth, update, router])
 
+  const refreshReservations = useCallback(async () => {
+    const res = await backend.loadReservations()
+    if (!res.ok) {
+      handleAuth(res.message)
+      return
+    }
+    setLastReservationCheck(new Date())
+    const known = knownReservations.current
+    if (known) {
+      const fresh = res.data.filter((r) => !known.has(r.id))
+      if (fresh.length) {
+        toast(
+          fresh.length === 1
+            ? `New table request #${fresh[0].number} from ${fresh[0].customerName}`
+            : `${fresh.length} new table requests`,
+          {
+            id: "new-reservations",
+            action: { label: "Open", onClick: () => router.push("/admin/reservations") },
+          },
+        )
+      }
+    }
+    knownReservations.current = new Set(res.data.map((r) => r.id))
+    update((d) => ({ ...d, reservations: res.data }))
+  }, [backend, handleAuth, update, router])
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load; state is set after the request resolves
     void reload()
   }, [reload])
 
-  // New orders: poll in live mode; in demo mode, listen for orders placed in another tab.
+  // New orders & reservations: poll in live mode; in demo mode, listen for changes in another tab.
   useEffect(() => {
-    if (mode === "demo") return subscribeDemoDb(() => void refreshOrders())
     const tick = () => {
-      if (document.visibilityState === "visible") void refreshOrders()
+      if (document.visibilityState !== "visible") return
+      void refreshOrders()
+      void refreshReservations()
     }
+    if (mode === "demo") return subscribeDemoDb(tick)
     const t = setInterval(tick, POLL_MS)
     document.addEventListener("visibilitychange", tick)
     return () => {
       clearInterval(t)
       document.removeEventListener("visibilitychange", tick)
     }
-  }, [mode, refreshOrders])
+  }, [mode, refreshOrders, refreshReservations])
 
   const report = useCallback(
     <T,>(res: Result<T>, success?: string) => {
@@ -239,6 +274,20 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     [backend, update, report, refreshOrders],
   )
 
+  const setReservationStatus = useCallback(
+    async (reservation: TableReservation, status: ReservationStatus) => {
+      const res = await backend.updateReservationStatus(reservation.id, status)
+      if (res.ok) {
+        update((d) => ({
+          ...d,
+          reservations: d.reservations.map((r) => (r.id === reservation.id ? res.data : r)),
+        }))
+      } else void refreshReservations()
+      return report(res)
+    },
+    [backend, update, report, refreshReservations],
+  )
+
   const saveSettings = useCallback(
     async (settings: Settings) => {
       const res = await backend.saveSettings(settings)
@@ -262,7 +311,9 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
       data,
       reload,
       refreshOrders,
+      refreshReservations,
       lastOrderCheck,
+      lastReservationCheck,
       saveDish,
       deleteDish,
       moveDish,
@@ -271,10 +322,32 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
       deleteCategory,
       moveCategory,
       setOrderStatus,
+      setReservationStatus,
       saveSettings,
       resetDemo,
     }),
-    [mode, backend, state, data, reload, refreshOrders, lastOrderCheck, saveDish, deleteDish, moveDish, patchDish, saveCategory, deleteCategory, moveCategory, setOrderStatus, saveSettings, resetDemo],
+    [
+      mode,
+      backend,
+      state,
+      data,
+      reload,
+      refreshOrders,
+      refreshReservations,
+      lastOrderCheck,
+      lastReservationCheck,
+      saveDish,
+      deleteDish,
+      moveDish,
+      patchDish,
+      saveCategory,
+      deleteCategory,
+      moveCategory,
+      setOrderStatus,
+      setReservationStatus,
+      saveSettings,
+      resetDemo,
+    ],
   )
 
   return <AdminContext value={value}>{children}</AdminContext>

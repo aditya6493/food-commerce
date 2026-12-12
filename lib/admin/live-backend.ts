@@ -7,12 +7,14 @@ import {
   adminReplaceSampleMenu,
   adminLoad,
   adminLoadOrders,
+  adminLoadReservations,
   adminReorderCategories,
   adminReorderDishes,
   adminSaveCategory,
   adminSaveDish,
   adminSaveSettings,
   adminUpdateOrderStatus,
+  adminUpdateReservationStatus,
   adminUploadImage,
 } from "@/app/admin/actions"
 import type { AdminBackend, Result } from "./backend"
@@ -30,6 +32,7 @@ export const liveBackend: AdminBackend = {
   mode: "live",
   load: () => safe(() => adminLoad()),
   loadOrders: () => safe(() => adminLoadOrders()),
+  loadReservations: () => safe(() => adminLoadReservations()),
   saveDish: (input) => safe(() => adminSaveDish(input)),
   deleteDish: (id) => safe(() => adminDeleteDish(id)),
   reorderDishes: (ids) => safe(() => adminReorderDishes(ids)),
@@ -37,6 +40,7 @@ export const liveBackend: AdminBackend = {
   deleteCategory: (id) => safe(() => adminDeleteCategory(id)),
   reorderCategories: (ids) => safe(() => adminReorderCategories(ids)),
   updateOrderStatus: (id, status) => safe(() => adminUpdateOrderStatus(id, status)),
+  updateReservationStatus: (id, status) => safe(() => adminUpdateReservationStatus(id, status)),
   saveSettings: (settings) => safe(() => adminSaveSettings(settings)),
   uploadImage: (file, kind) =>
     safe(() => {

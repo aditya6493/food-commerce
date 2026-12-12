@@ -12,8 +12,19 @@ import { importSampleMenuToSupabase } from "@/lib/import-sample-menu"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { STOREFRONT_TAG } from "@/lib/data/storefront"
 import { readCatalog } from "@/lib/data/catalog"
-import { fromDish, toCategory, toDish, toOrder, toSettings, type DishRow, type OrderRow } from "@/lib/data/mappers"
-import { ORDER_STATUSES, type Category, type Dish, type Order, type OrderStatus, type Settings } from "@/lib/types"
+import { fromDish, toCategory, toDish, toOrder, toReservation, toSettings, type DishRow, type OrderRow, type ReservationRow } from "@/lib/data/mappers"
+import { canTransitionReservation, RESERVATION_STATUS_LABELS } from "@/lib/reservation-status"
+import {
+  ORDER_STATUSES,
+  RESERVATION_STATUSES,
+  type Category,
+  type Dish,
+  type Order,
+  type OrderStatus,
+  type ReservationStatus,
+  type Settings,
+  type TableReservation,
+} from "@/lib/types"
 import type { AdminSnapshot, Result } from "@/lib/admin/backend"
 
 /*
@@ -106,12 +117,26 @@ async function readOrders(db: AdminDb) {
   return (data as OrderRow[]).map(toOrder)
 }
 
+async function readReservations(db: AdminDb) {
+  const { data, error } = await db
+    .from("table_reservations")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(300)
+  if (error) throw new Error(error.message)
+  return (data as ReservationRow[]).map(toReservation)
+}
+
 export async function adminLoad(): Promise<Result<AdminSnapshot>> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   try {
-    const [catalog, orders] = await Promise.all([readCatalog(s.db), readOrders(s.db)])
-    return ok({ ...catalog, orders })
+    const [catalog, orders, reservations] = await Promise.all([
+      readCatalog(s.db),
+      readOrders(s.db),
+      readReservations(s.db),
+    ])
+    return ok({ ...catalog, orders, reservations })
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Could not load data.")
   }
@@ -124,6 +149,16 @@ export async function adminLoadOrders(): Promise<Result<Order[]>> {
     return ok(await readOrders(s.db))
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Could not load orders.")
+  }
+}
+
+export async function adminLoadReservations(): Promise<Result<TableReservation[]>> {
+  const s = await requireAdmin()
+  if (!s) return fail(NOT_ADMIN)
+  try {
+    return ok(await readReservations(s.db))
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "Could not load reservations.")
   }
 }
 
@@ -228,6 +263,38 @@ export async function adminUpdateOrderStatus(id: string, status: OrderStatus): P
   if (error) return fail(`Couldn't update the order: ${error.message}`)
   if (!data) return fail("Someone else just updated this order. Refresh to see the latest.")
   return ok(toOrder(data as OrderRow))
+}
+
+export async function adminUpdateReservationStatus(
+  id: string,
+  status: ReservationStatus,
+): Promise<Result<TableReservation>> {
+  const s = await requireAdmin()
+  if (!s) return fail(NOT_ADMIN)
+  if (!z.string().uuid().safeParse(id).success || !RESERVATION_STATUSES.includes(status)) return fail("Invalid request.")
+
+  const { data: current, error: readError } = await s.db
+    .from("table_reservations")
+    .select("status")
+    .eq("id", id)
+    .maybeSingle()
+  if (readError || !current) return fail("That reservation no longer exists.")
+  const from = current.status as ReservationStatus
+  if (!canTransitionReservation(from, status)) {
+    return fail(
+      `This reservation is already ${RESERVATION_STATUS_LABELS[from].toLowerCase()} — refresh to see the latest.`,
+    )
+  }
+  const { data, error } = await s.db
+    .from("table_reservations")
+    .update({ status })
+    .eq("id", id)
+    .eq("status", from)
+    .select("*")
+    .maybeSingle()
+  if (error) return fail(`Couldn't update the reservation: ${error.message}`)
+  if (!data) return fail("Someone else just updated this reservation. Refresh to see the latest.")
+  return ok(toReservation(data as ReservationRow))
 }
 
 /* ----------------------------------------------------------------- settings */

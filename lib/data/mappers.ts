@@ -1,7 +1,7 @@
 import { upgradeLegacyDemoContact } from "@/lib/legacy-demo-contact"
 import { seedSettings } from "@/lib/seed"
 import { settingsSchema } from "@/lib/admin-schemas"
-import type { Allergen, Category, DietaryTag, Dish, Order, OrderItem, Settings } from "@/lib/types"
+import type { Allergen, Category, DietaryTag, Dish, Order, OrderItem, Settings, TableReservation } from "@/lib/types"
 
 /* Database rows use snake_case; the app uses camelCase. */
 
@@ -126,6 +126,38 @@ export const toOrder = (r: OrderRow): Order => ({
   subtotalCents: r.subtotal_cents,
   deliveryFeeCents: r.delivery_fee_cents,
   totalCents: r.total_cents,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+export type ReservationRow = {
+  id: string
+  number: number
+  status: TableReservation["status"]
+  customer_name: string
+  phone: string
+  email: string
+  party_size: number
+  location: TableReservation["location"]
+  reserved_date: string
+  reserved_time: string
+  notes: string
+  created_at: string
+  updated_at: string
+}
+
+export const toReservation = (r: ReservationRow): TableReservation => ({
+  id: r.id,
+  number: String(r.number),
+  status: r.status,
+  customerName: r.customer_name,
+  phone: r.phone,
+  email: r.email,
+  partySize: r.party_size,
+  location: r.location,
+  reservedDate: r.reserved_date,
+  reservedTime: r.reserved_time,
+  notes: r.notes,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 })
