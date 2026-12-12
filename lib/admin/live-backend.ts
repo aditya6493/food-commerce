@@ -4,6 +4,7 @@ import {
   adminDeleteCategory,
   adminDeleteDish,
   adminImportSampleMenu,
+  adminReplaceSampleMenu,
   adminLoad,
   adminLoadOrders,
   adminReorderCategories,
@@ -45,4 +46,5 @@ export const liveBackend: AdminBackend = {
       return adminUploadImage(fd)
     }),
   importSampleMenu: () => safe(() => adminImportSampleMenu()),
+  replaceSampleMenu: () => safe(() => adminReplaceSampleMenu()),
 }

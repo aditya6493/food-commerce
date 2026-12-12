@@ -12,6 +12,54 @@ import { describeStatus, localClock, openStatus } from "@/lib/hours"
 import { formatPrice } from "@/lib/money"
 import { ACTIVE_STATUSES } from "@/lib/order-status"
 
+function SampleMenuCard({
+  variant,
+  importing,
+  dishesEmpty,
+  onImport,
+}: {
+  variant: "demo" | "live"
+  importing: boolean
+  dishesEmpty: boolean
+  onImport: () => void | Promise<void>
+}) {
+  const live = variant === "live"
+  return (
+    <div
+      className={
+        live
+          ? "mt-6 flex flex-col gap-4 rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center"
+          : "mt-6 flex flex-col gap-4 rounded-3xl bg-paper p-6 ring-1 ring-ink/8 sm:flex-row sm:items-center"
+      }
+    >
+      <Sparkles className="size-6 shrink-0" />
+      <div className="flex-1">
+        <p className="font-medium">{dishesEmpty ? (live ? "Your menu is empty." : "Sample menu") : "Update from starter code"}</p>
+        <p className={live ? "text-sm text-paper/70" : "text-sm text-ink-soft"}>
+          {dishesEmpty
+            ? live
+              ? "Import the full Ismail Biryani menu from the starter, then edit it here."
+              : "Load the full Ismail Biryani menu from the starter into this browser."
+            : "Replace all categories and dishes with the latest menu in the codebase. Your restaurant settings and orders are kept."}
+        </p>
+      </div>
+      <button
+        type="button"
+        disabled={importing}
+        onClick={() => void onImport()}
+        className={
+          live
+            ? "inline-flex h-11 items-center gap-2 rounded-full bg-paper px-5 text-sm font-medium text-ink"
+            : "inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
+        }
+      >
+        {importing ? <Loader2 className="size-4 animate-spin" /> : null}
+        {dishesEmpty ? "Import sample menu" : "Replace with sample menu"}
+      </button>
+    </div>
+  )
+}
+
 function dayKey(iso: string | Date, timeZone: string) {
   try {
     return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso))
@@ -56,59 +104,51 @@ function OverviewPage() {
       <h1 className="mt-2 font-display text-4xl sm:text-5xl">{greeting}.</h1>
 
       {mode === "demo" ? (
-        <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-paper p-6 ring-1 ring-ink/8 sm:flex-row sm:items-center">
-          <Sparkles className="size-6 shrink-0 text-ink" />
-          <div className="flex-1">
-            <p className="font-medium">Sample menu</p>
-            <p className="text-sm text-ink-soft">
-              Replace all categories and dishes with the latest Ismail Biryani menu from the starter. Your demo orders are kept.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={importing}
-            onClick={async () => {
-              setImporting(true)
-              const res = await backend.importSampleMenu()
-              if (res.ok) {
-                toast.success("Sample menu loaded")
-                await reload()
-              } else toast.error(res.message)
-              setImporting(false)
-            }}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
-          >
-            {importing ? <Loader2 className="size-4 animate-spin" /> : null}
-            Reload sample menu
-          </button>
-        </div>
+        <SampleMenuCard
+          variant="demo"
+          importing={importing}
+          dishesEmpty={dishes.length === 0}
+          onImport={async () => {
+            if (
+              dishes.length > 0 &&
+              !confirm("Replace all categories and dishes with the latest starter menu? Your demo orders are kept.")
+            ) {
+              return
+            }
+            setImporting(true)
+            const res = await backend.replaceSampleMenu()
+            if (res.ok) {
+              toast.success("Sample menu loaded")
+              await reload()
+            } else toast.error(res.message)
+            setImporting(false)
+          }}
+        />
       ) : null}
 
-      {mode === "live" && dishes.length === 0 ? (
-        <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center">
-          <Sparkles className="size-6 shrink-0" />
-          <div className="flex-1">
-            <p className="font-medium">Your menu is empty.</p>
-            <p className="text-sm text-paper/70">Start from the sample restaurant and edit it, or add your own dishes from scratch.</p>
-          </div>
-          <button
-            type="button"
-            disabled={importing}
-            onClick={async () => {
-              setImporting(true)
-              const res = await backend.importSampleMenu()
-              if (res.ok) {
-                toast.success("Sample menu imported")
-                await reload()
-              } else toast.error(res.message)
-              setImporting(false)
-            }}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-paper px-5 text-sm font-medium text-ink"
-          >
-            {importing ? <Loader2 className="size-4 animate-spin" /> : null}
-            Import sample menu
-          </button>
-        </div>
+      {mode === "live" ? (
+        <SampleMenuCard
+          variant="live"
+          importing={importing}
+          dishesEmpty={dishes.length === 0}
+          onImport={async () => {
+            if (
+              dishes.length > 0 &&
+              !confirm(
+                "Replace every category and dish with the latest starter menu? Past orders stay, but line items will no longer link to dishes.",
+              )
+            ) {
+              return
+            }
+            setImporting(true)
+            const res = dishes.length === 0 ? await backend.importSampleMenu() : await backend.replaceSampleMenu()
+            if (res.ok) {
+              toast.success(dishes.length === 0 ? "Sample menu imported" : "Sample menu replaced")
+              await reload()
+            } else toast.error(res.message)
+            setImporting(false)
+          }}
+        />
       ) : null}
 
       {/* Ordering switch */}

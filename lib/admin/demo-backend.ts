@@ -111,6 +111,10 @@ export const demoBackend: AdminBackend = {
   },
 
   async importSampleMenu() {
+    return this.replaceSampleMenu()
+  },
+
+  async replaceSampleMenu() {
     const db = current()
     const fresh = defaultDemoDb()
     const next: DemoDb = {

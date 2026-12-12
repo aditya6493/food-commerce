@@ -8,7 +8,8 @@ import { categoryInputSchema, dishInputSchema, settingsSchema, type CategoryInpu
 import { fieldErrors } from "@/lib/checkout-schema"
 import { IS_LIVE, STORAGE_BUCKET } from "@/lib/env"
 import { canTransition, STATUS_LABELS } from "@/lib/order-status"
-import { seedCategories, seedDishes, seedSettings } from "@/lib/seed"
+import { importSampleMenuToSupabase } from "@/lib/import-sample-menu"
+import { createServiceClient } from "@/lib/supabase/admin"
 import { STOREFRONT_TAG } from "@/lib/data/storefront"
 import { readCatalog } from "@/lib/data/catalog"
 import { fromDish, toCategory, toDish, toOrder, toSettings, type DishRow, type OrderRow } from "@/lib/data/mappers"
@@ -302,25 +303,20 @@ export async function adminUploadImage(formData: FormData): Promise<Result<strin
 export async function adminImportSampleMenu(): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
-  const { count } = await s.db.from("dishes").select("id", { count: "exact", head: true })
-  if ((count ?? 0) > 0) return fail("Your menu already has dishes, so the sample wasn't imported.")
+  const db = createServiceClient()
+  const result = await importSampleMenuToSupabase(db, { mode: "if-empty" })
+  if (!result.ok) return fail(result.message)
+  storefrontChanged()
+  return ok(undefined)
+}
 
-  const { data: cats, error: catError } = await s.db
-    .from("categories")
-    .insert(seedCategories.map(({ name, note, position }) => ({ name, note, position })))
-    .select("id,position")
-  if (catError) return fail(`Import failed: ${catError.message}`)
-  const idFor = new Map(seedCategories.map((c) => [c.id, cats.find((x) => x.position === c.position)?.id ?? null]))
-
-  const { error: dishError } = await s.db.from("dishes").insert(
-    seedDishes.map(({ id: _id, ...d }) => fromDish({ ...d, categoryId: d.categoryId ? (idFor.get(d.categoryId) ?? null) : null })),
-  )
-  if (dishError) return fail(`Import failed: ${dishError.message}`)
-
-  const { data: existing } = await s.db.from("settings").select("data").eq("id", 1).maybeSingle()
-  if (!existing || !existing.data || Object.keys(existing.data).length === 0) {
-    await s.db.from("settings").upsert({ id: 1, data: seedSettings })
-  }
+/** Replaces every category and dish with the latest starter menu. Orders are kept; old dish links on orders are cleared. */
+export async function adminReplaceSampleMenu(): Promise<Result> {
+  const s = await requireAdmin()
+  if (!s) return fail(NOT_ADMIN)
+  const db = createServiceClient()
+  const result = await importSampleMenuToSupabase(db, { mode: "replace" })
+  if (!result.ok) return fail(result.message)
   storefrontChanged()
   return ok(undefined)
 }

@@ -109,8 +109,11 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
 5. **Redeploy** (rebuild). Public values are built into the site, so rebuild after changing any of them.
    - *"Could not load the menu from Supabase"*: a key is wrong or the database step didn't finish (`npm run setup -- --check` tells you). The site never falls back to sample data in Production Mode.
    - *"Environment variables need fixing"*: only one of the two public Supabase values is set (which would otherwise quietly build the demo site), or a secret key was given a `NEXT_PUBLIC_` name.
-6. Go to `/admin`, sign in, and click **Import sample menu**, or start from an empty menu.
-7. While signed in, open `/admin/connection-check`. `address` should match what a "what is my IP" website shows for your connection (check from your phone on mobile data too). If it can't be established, see [Order rate limiting behind a proxy](#order-rate-limiting-behind-a-proxy).
+6. Load the menu into Supabase (pick one):
+   - **Dashboard:** go to `/admin`, sign in, and click **Import sample menu** on the overview.
+   - **Terminal (from this folder):** add `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` to `.env.local` (secret stays local; never commit it), then run `npm run import-menu`. To overwrite an existing menu: `npm run import-menu -- --replace --yes`.
+7. To push menu updates from code later, run `npm run import-menu -- --replace --yes` again or use **Replace with sample menu** on the admin overview.
+8. While signed in, open `/admin/connection-check`. `address` should match what a "what is my IP" website shows for your connection (check from your phone on mobile data too). If it can't be established, see [Order rate limiting behind a proxy](#order-rate-limiting-behind-a-proxy).
 
 No CLI? [docs/SETUP.md](docs/SETUP.md#without-the-cli-fallback) has the same setup by hand in the SQL Editor.
 

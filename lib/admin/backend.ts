@@ -29,5 +29,8 @@ export interface AdminBackend {
   saveSettings(settings: Settings): Promise<Result<Settings>>
   /** Takes an already-resized image and returns a URL the site can display. */
   uploadImage(file: Blob, kind: "dish" | "logo"): Promise<Result<string>>
+  /** Load starter menu when the database menu is empty. */
   importSampleMenu(): Promise<Result>
+  /** Delete all categories and dishes, then load the starter menu again. */
+  replaceSampleMenu(): Promise<Result>
 }

@@ -186,7 +186,7 @@ function verify() {
   else problems.push("the place_order function is missing")
   if (problems.length) throw new Stop(`The database isn't complete: ${problems.join("; ")}. Run setup again.`)
   if (row.dishes > 0) ok(`Menu: ${row.dishes} dish(es)`)
-  else todo("Menu is empty: after you sign in at /admin, click Import sample menu (or add your own dishes).")
+  else todo("Menu is empty: npm run import-menu (with .env.local), or sign in at /admin and click Import sample menu.")
 }
 
 async function owner(ref) {
