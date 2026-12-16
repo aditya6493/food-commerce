@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { ArrowUpRight, Navigation } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
 import { Wordmark } from "@/components/site/site-header"
-import { IsmailBiryaniWordmarkWide } from "@/components/site/ismail-biryani-wordmark-wide"
+import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 import { OpenStatus } from "@/components/site/open-status"
 import { directionsHref, SITE_PATHS, telHref } from "@/lib/site-links"
 import { getPublicSiteHost, getPublicSiteOrigin } from "@/lib/site-url"
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 
 const EXPLORE = [
   { href: SITE_PATHS.plates, label: "Ismail Specials" },
+  { href: SITE_PATHS.combos, label: "Ismail Combos" },
   { href: SITE_PATHS.menu, label: "Full menu" },
   { href: SITE_PATHS.story, label: "Our story" },
   { href: SITE_PATHS.visit, label: "Visit & hours" },
@@ -108,7 +109,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-14">
           <div className="max-w-2xl">
             <Link href="/" className="inline-block max-w-full rounded-sm focus-visible:outline-offset-4">
-              <Wordmark className="h-[clamp(3.1rem,7.5vw,4.65rem)] w-[min(100%,calc(clamp(3.1rem,7.5vw,4.65rem)*514/183))] max-w-[min(100%,22rem)] sm:max-w-[26rem]" />
+              <Wordmark className="h-[clamp(2.15rem,5.4vw,2.85rem)] w-[min(100%,calc(clamp(2.15rem,5.4vw,2.85rem)*7553/1242))] max-w-full" />
             </Link>
             <p className="mt-6 max-w-xl text-pretty text-[0.9375rem] leading-relaxed text-ink/52">
               {settings.description}
@@ -225,10 +226,10 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-line/80 px-4 pt-10 pb-2 sm:px-6 lg:px-8">
-        <IsmailBiryaniWordmarkWide
+        <IsmailBiryaniLogo
           role="img"
           aria-label={settings.name}
-          className="h-auto w-full text-ink/[0.2]"
+          className="h-auto w-full text-ink/20"
         />
       </div>
 

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import type { ComponentType, ReactNode } from "react"
 import { CalendarDays, ExternalLink, LayoutGrid, Loader2, LogOut, ReceiptText, RotateCcw, Settings2, UtensilsCrossed } from "lucide-react"
 import { signOut } from "@/app/admin/actions"
-import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
+import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 import { isDefaultLogoUrl } from "@/lib/brand"
 import type { Settings } from "@/lib/types"
 import { useAdmin } from "./admin-provider"
@@ -15,13 +15,13 @@ import { cn } from "@/lib/utils"
 function AdminBrand({ settings, className }: { settings?: Settings; className?: string }) {
   const name = settings?.name ?? "Restaurant"
   const box = cn(
-    "relative block h-[2.5rem] w-[calc(2.5rem*514/183)] max-w-[11.5rem]",
+    "relative block aspect-[7553/1242] h-auto w-full max-w-[12.25rem]",
     className,
   )
 
   if (isDefaultLogoUrl(settings?.logoUrl)) {
     return (
-      <IsmailBiryaniFooterLogo role="img" aria-label={name} className={cn(box, "text-ink")} />
+      <IsmailBiryaniLogo role="img" aria-label={name} className={cn(box, "text-ink")} />
     )
   }
 
@@ -33,7 +33,7 @@ function AdminBrand({ settings, className }: { settings?: Settings; className?: 
         src={src}
         alt={name}
         fill
-        sizes="184px"
+        sizes="200px"
         unoptimized={src.startsWith("data:") || vector}
         className="object-contain object-left"
       />
@@ -137,7 +137,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {/* Mobile top bar */}
         <div className="flex h-14 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
           <Link href="/admin" aria-label={data?.settings.name ?? "Dashboard"}>
-            <AdminBrand settings={data?.settings} className="h-8 w-[calc(2rem*514/183)] max-w-[9rem]" />
+            <AdminBrand settings={data?.settings} className="max-w-[10.5rem]" />
           </Link>
           <div className="flex items-center gap-1">
             <a href="/" target="_blank" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="View website">

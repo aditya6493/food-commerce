@@ -7,9 +7,10 @@ function buildLogoComponent({ input, output, viewBox, name, comment, className }
     .replace(/<\/svg>\s*$/, "")
     .replace(/xlink:href/g, "href")
     .replace(/#EBD5C8/gi, "currentColor")
+    .replace(/#FADFCC/gi, "currentColor")
     .replace(/stroke-width/g, "strokeWidth")
     .replace(/stroke-miterlimit/g, "strokeMiterlimit")
-    .replace(/style="mask-type:luminance"/g, 'maskType="luminance"')
+    .replace(/style="mask-type:luminance"/g, 'style={{ maskType: "luminance" }}')
 
   const ids = [...new Set([...inner.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))]
   let body = inner
@@ -46,36 +47,20 @@ ${body}
   writeFileSync(output, out)
 }
 
-const target = process.argv[2] ?? "header"
+const target = process.argv[2] ?? "lockup"
 
-if (target === "header") {
-  buildLogoComponent({
-    input: "public/images/ismail-biryani-logo.svg",
-    output: "components/site/ismail-biryani-logo.tsx",
-    viewBox: "0 0 315 183",
-    name: "IsmailBiryaniLogo",
-    comment: "Official header wordmark; uses brand secondary via text-brand-secondary on the SVG.",
-    className: "h-full w-auto text-brand-secondary",
-  })
-} else if (target === "footer") {
-  buildLogoComponent({
-    input: "public/images/ismail-biryani-footer-logo.svg",
-    output: "components/site/ismail-biryani-footer-logo.tsx",
-    viewBox: "0 0 514 183",
-    name: "IsmailBiryaniFooterLogo",
-    comment: "Official footer lockup (sail + wordmark); cream via currentColor, e.g. text-ink on bg-bone.",
-    className: "h-auto w-full max-w-[28rem] text-ink",
-  })
-} else if (target === "footer-wordmark") {
-  buildLogoComponent({
-    input: "public/images/ismail-biryani-wordmark-wide.svg",
-    output: "components/site/ismail-biryani-wordmark-wide.tsx",
-    viewBox: "0 0 695 128",
-    name: "IsmailBiryaniWordmarkWide",
-    comment: "Wide footer wordmark (text only); cream via currentColor, e.g. text-ink/25 on bg-bone.",
-    className: "block h-auto w-full text-ink",
-  })
+const lockup = {
+  input: "public/images/ismail-biryani-logo.svg",
+  output: "components/site/ismail-biryani-logo.tsx",
+  viewBox: "0 0 7553 1242",
+  name: "IsmailBiryaniLogo",
+  comment: "Official lockup (mark + wordmark). Color via currentColor.",
+  className: "block h-full w-full",
+}
+
+if (target === "lockup" || target === "header" || target === "footer") {
+  buildLogoComponent(lockup)
 } else {
-  console.error("Usage: node scripts/build-logo-component.mjs [header|footer|footer-wordmark]")
+  console.error("Usage: node scripts/build-logo-component.mjs [lockup]")
   process.exit(1)
 }

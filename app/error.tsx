@@ -1,14 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
+import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="grid min-h-svh place-items-center bg-bone px-6 py-12 text-center text-ink">
       <div className="max-w-md">
         <Link href="/" className="mx-auto inline-block" aria-label="Ismail Biryani — home">
-          <IsmailBiryaniFooterLogo className="mx-auto h-[2.75rem] w-[calc(2.75rem*514/183)] max-w-[min(100%,14rem)] text-brand-secondary sm:h-[3.125rem] sm:w-[calc(3.125rem*514/183)]" />
+          <IsmailBiryaniLogo className="mx-auto h-auto w-[min(100%,18rem)] text-brand-secondary" />
         </Link>
         <p className="eyebrow mt-10 text-ink-soft">Something went wrong</p>
         <h1 className="mt-3 font-display text-[clamp(2rem,8vw,2.75rem)] leading-[1.02] tracking-[-0.02em] text-balance">

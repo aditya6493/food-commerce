@@ -9,16 +9,17 @@ import { useCart } from "@/components/providers/cart-provider"
 import { useStore } from "@/components/providers/store-provider"
 import { OpenStatus } from "./open-status"
 import { isDefaultLogoUrl } from "@/lib/brand"
-import { IsmailBiryaniFooterLogo } from "@/components/site/ismail-biryani-footer-logo"
+import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 import { PromoStrip } from "@/components/site/promo-strip"
+import { SITE_PATHS } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
 const LINKS = [
-  { href: "/#plates", label: "Ismail Specials" },
-  { href: "/#combos", label: "Ismail Combos" },
-  { href: "/#menu", label: "Ismail Menu" },
-  { href: "/#story", label: "Ismail Story" },
-  { href: "/#visit", label: "Visit Ismail" },
+  { href: SITE_PATHS.plates, label: "Ismail Specials" },
+  { href: SITE_PATHS.combos, label: "Ismail Combos" },
+  { href: SITE_PATHS.menu, label: "Ismail Menu" },
+  { href: SITE_PATHS.story, label: "Ismail Story" },
+  { href: SITE_PATHS.visit, label: "Visit Ismail" },
 ]
 
 const MOBILE_MENU_PANEL =
@@ -33,16 +34,14 @@ export function Wordmark({
 }) {
   const { settings } = useStore()
   const logoBox = cn(
-    "relative block h-[2.8125rem] shrink-0 sm:h-[3.125rem]",
-    "w-[calc(2.8125rem*514/183)] sm:w-[calc(3.125rem*514/183)]",
-    "max-w-[calc(100vw-7.5rem)]",
+    "relative block aspect-[7553/1242] h-[1.7rem] w-auto max-w-[min(16rem,calc(100vw-7.5rem))] shrink-0 sm:h-[1.9rem] lg:h-[2.35rem]",
     className,
   )
 
   if (isDefaultLogoUrl(settings.logoUrl)) {
     return (
       <span className={logoBox}>
-        <IsmailBiryaniFooterLogo
+        <IsmailBiryaniLogo
           role="img"
           aria-label={settings.name}
           className={cn("size-full", onSecondary ? "text-brand-primary" : "text-brand-secondary")}
@@ -60,7 +59,7 @@ export function Wordmark({
         alt={settings.name}
         fill
         priority
-        sizes="(max-width: 640px) 70px, 78px"
+        sizes="(max-width: 1024px) 200px, 240px"
         unoptimized={src.startsWith("data:") || vector}
         className="object-contain object-left"
       />

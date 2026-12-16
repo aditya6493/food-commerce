@@ -4,6 +4,7 @@ export const SITE_PATHS = {
   home: "/",
   menu: "/#menu",
   plates: "/#plates",
+  combos: "/#combos",
   story: "/#story",
   visit: "/#visit",
   reserve: "/#reserve",

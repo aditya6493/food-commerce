@@ -106,7 +106,6 @@ export function MenuSection() {
 
   return (
     <section id="menu" className="section-light relative scroll-mt-16 pt-20 pb-24 md:pt-28">
-      <div id="combos" className="pointer-events-none absolute top-0 scroll-mt-16" aria-hidden />
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
