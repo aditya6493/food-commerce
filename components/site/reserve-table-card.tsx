@@ -26,7 +26,7 @@ export function ReserveTableCard({
       title="Reserve a table"
       description={
         compact
-          ? "Bhavanipuram or Autonagar — we confirm by phone."
+          ? "Book lunch or dinner at Bhavanipuram or Autonagar — we'll confirm by phone."
           : (locationHint ?? "Pick a location, date, and time. We'll confirm by phone.")
       }
       cta="Book now"

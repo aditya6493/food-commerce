@@ -106,23 +106,13 @@ export function SiteFooter() {
       />
 
       <div className="relative mx-auto max-w-[1440px] px-4 pt-16 pb-12 sm:px-8 lg:px-12 lg:pt-20 lg:pb-14">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-14">
-          <div className="max-w-2xl">
-            <Link href="/" className="inline-block max-w-full rounded-sm focus-visible:outline-offset-4">
-              <Wordmark className="h-[clamp(2.15rem,5.4vw,2.85rem)] w-[min(100%,calc(clamp(2.15rem,5.4vw,2.85rem)*7553/1242))] max-w-full" />
-            </Link>
-            <p className="mt-6 max-w-xl text-pretty text-[0.9375rem] leading-relaxed text-ink/52">
-              {settings.description}
-            </p>
-          </div>
-
-          <a
-            href="#menu"
-            className="group inline-flex h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-full bg-ink px-9 text-sm font-semibold text-bone shadow-[0_18px_40px_-22px_rgb(235_213_200/0.55)] transition hover:bg-ink/92 lg:self-auto"
-          >
-            {settings.orderingEnabled ? "Order online" : "View menu"}
-            <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+        <div className="max-w-2xl">
+          <Link href="/" className="inline-block max-w-full rounded-sm focus-visible:outline-offset-4">
+            <Wordmark className="h-[clamp(2.15rem,5.4vw,2.85rem)] w-[min(100%,calc(clamp(2.15rem,5.4vw,2.85rem)*7553/1242))] max-w-full" />
+          </Link>
+          <p className="mt-6 max-w-xl text-pretty text-[0.9375rem] leading-relaxed text-ink/52">
+            {settings.description}
+          </p>
         </div>
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-12 lg:gap-5">
@@ -250,7 +240,7 @@ export function SiteFooter() {
           <Link href={SITE_PATHS.menu} className="transition hover:text-ink">
             Menu
           </Link>
-          <Link href={SITE_PATHS.reserve} className="transition hover:text-ink">
+          <Link href={SITE_PATHS.book} className="transition hover:text-ink">
             Book
           </Link>
           {settings.mapUrl ? (

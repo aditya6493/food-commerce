@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowDown, ArrowUpRight, ChefHat, ShoppingBag } from "lucide-react"
+import { ArrowUpRight, ChefHat, Package, ShoppingBag } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { HeroActionCard } from "@/components/site/hero-action-card"
@@ -69,15 +69,15 @@ function HeroCopy({
           href={SITE_PATHS.menu}
           className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
         >
-          {settings.orderingEnabled ? "Start an order" : "See the menu"}
+          {settings.orderingEnabled ? "Online orders" : "See the menu"}
           <ArrowUpRight className="size-4" />
         </a>
         <a
-          href={SITE_PATHS.plates}
+          href={SITE_PATHS.combos}
           className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium text-ink ring-1 ring-ink/20 transition hover:bg-ink/5"
         >
-          Order takeaway
-          <ArrowDown className="size-4" />
+          Takeaway orders
+          <Package className="size-4" />
         </a>
         <a
           href={telHref(settings.phone) ?? SITE_PATHS.visit}
@@ -185,7 +185,10 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative z-0 rounded-none border-t border-brand-secondary/25 bg-brand-secondary px-6 pt-7 pb-10 text-brand-primary shadow-[0_-12px_40px_-24px_rgb(0_0_0_/_0.25)] [--brand:#b5453a] [--ink:var(--brand-primary)]">
+        <div
+          id="book"
+          className="relative z-0 scroll-mt-[var(--site-chrome-h)] scroll-mb-[calc(4.25rem+1.5rem+env(safe-area-inset-bottom))] rounded-none border-t border-brand-secondary/25 bg-brand-secondary px-6 pt-7 pb-10 text-brand-primary shadow-[0_-12px_40px_-24px_rgb(0_0_0_/_0.25)] lg:scroll-mb-0 [--brand:#b5453a] [--ink:var(--brand-primary)]"
+        >
           <div className="grid grid-cols-2 gap-3">
             <HeroActionCard
               compact
@@ -193,11 +196,13 @@ export function Hero() {
               className="h-full"
               href={SITE_PATHS.menu}
               eyebrow="Order online"
-              title={settings.orderingEnabled ? "Start an order" : "See the menu"}
+              title={settings.orderingEnabled ? "Online orders" : "See the menu"}
               description={
                 settings.orderingEnabled && fulfillment.length
-                  ? `Pickup or delivery. Pay when we hand it over.`
-                  : "Full menu online — checkout paused for now."
+                  ? settings.deliveryEnabled
+                    ? "From our kitchen to your door — the same biryani thousands of customers loved for 21 years."
+                    : "Pick your favourites from the full menu and checkout in minutes."
+                  : "Every dish on the menu — online ordering is paused for now."
               }
               cta={settings.orderingEnabled ? "Order now" : "Browse menu"}
               icon={<ShoppingBag strokeWidth={2} />}
@@ -207,14 +212,14 @@ export function Hero() {
               className="h-full"
               href={SITE_PATHS.combos}
               eyebrow="Takeaway"
-              title="Order takeaway"
+              title="Takeaway orders"
               description={
                 settings.orderingEnabled && fulfillment.includes("pickup")
-                  ? `Family & jumbo packs · ready in ~${settings.prepMinutes} min`
-                  : "Family & jumbo biryani packs to share."
+                  ? "We pack it hot at the counter — perfect for the drive home or the office."
+                  : "Hot biryani to go from Bhavanipuram or Autonagar when we're open."
               }
-              cta="View packs"
-              icon={<ArrowDown strokeWidth={2.25} />}
+              cta="Order takeaway"
+              icon={<Package strokeWidth={2} />}
             />
             <ReserveTableCard compact locationHint={locationHint} className="h-full" />
             <HeroActionCard
@@ -223,7 +228,11 @@ export function Hero() {
               href={telHref(settings.phone) ?? SITE_PATHS.visit}
               eyebrow="Events & gatherings"
               title="Book catering"
-              description={settings.phone ? `Parties & offices — ${settings.phone}` : "Parties, offices, and large orders."}
+              description={
+                settings.phone
+                  ? `Spreads for parties, pujas, and office lunches — call ${settings.phone} to plan.`
+                  : "Big trays and spreads for gatherings — we'll help you size the order."
+              }
               cta="Call us"
               icon={<ChefHat strokeWidth={2} />}
             />

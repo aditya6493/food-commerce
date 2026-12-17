@@ -43,6 +43,12 @@ export type DishOrbitCarouselProps = {
   dishes: OrbitDish[]
   /** Price, chips and buttons for a dish; rendered under the title. */
   renderDetails?: (dish: OrbitDish, index: number) => ReactNode
+  /** Visible section heading (e.g. Ismail Specials). */
+  sectionTitle?: string
+  /** Small caps line above the section title (combos-style). */
+  sectionOverline?: string
+  /** Short intro under the section title. */
+  sectionDescription?: string
   eyebrow?: string
   /** Where the "skip" link should jump to, so nobody is trapped in the section. */
   skipTo?: string
@@ -60,6 +66,9 @@ const SPIN = 110 // degrees the plate turns on itself while it swings
 export function DishOrbitCarousel({
   dishes,
   renderDetails,
+  sectionTitle,
+  sectionOverline,
+  sectionDescription,
   eyebrow = "On the pass tonight",
   skipTo,
   onChange,
@@ -342,11 +351,35 @@ export function DishOrbitCarousel({
         <div aria-hidden className="showcase-wash pointer-events-none absolute inset-0" />
 
         <div className="relative mx-auto grid max-w-[1440px] gap-y-14 px-4 pt-20 pb-12 sm:px-8 lg:h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-x-12 lg:px-12 lg:pt-28 lg:pb-28 scrolly:pt-24 scrolly:pb-32">
+          {sectionTitle ? (
+            <header className="col-span-full max-w-md">
+              {sectionOverline ? (
+                <p className="text-[0.6875rem] font-bold tracking-[0.24em] text-ink-soft uppercase">
+                  {sectionOverline}
+                </p>
+              ) : null}
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,6vw,3.25rem)] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink">
+                {sectionTitle}
+              </h2>
+              {sectionDescription ? (
+                <p className="mt-4 text-base leading-relaxed text-ink-soft">{sectionDescription}</p>
+              ) : null}
+            </header>
+          ) : null}
           {/* ------------------------------------------------ text column */}
           <div className="order-2 min-w-0 lg:order-1">
-            <div className="mb-5 hidden items-center gap-4 lg:flex">
-              <span className="eyebrow text-ink-soft">{eyebrow}</span>
-              <span aria-hidden className="h-px w-10 bg-ink/25" />
+            <div
+              className={cn(
+                "mb-5 hidden lg:flex",
+                sectionTitle ? "justify-end" : "items-center gap-4",
+              )}
+            >
+              {!sectionTitle ? (
+                <>
+                  <span className="eyebrow text-ink-soft">{eyebrow}</span>
+                  <span aria-hidden className="h-px w-10 bg-ink/25" />
+                </>
+              ) : null}
               <span className="eyebrow tabular text-ink">
                 {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
               </span>
@@ -406,7 +439,11 @@ export function DishOrbitCarousel({
           {/* ------------------------------------------------ stage */}
           <div className="order-1 min-w-0 lg:order-2">
             <div className="mb-[12vw] flex items-center justify-between sm:mb-16 lg:hidden">
-              <span className="eyebrow text-ink-soft">{eyebrow}</span>
+              {sectionTitle ? (
+                <span className="sr-only">{eyebrow}</span>
+              ) : (
+                <span className="eyebrow text-ink-soft">{eyebrow}</span>
+              )}
               <span className="eyebrow tabular text-ink">
                 {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
               </span>

@@ -104,22 +104,27 @@ export function MenuSection() {
     })
   }
 
+  const orderModes = [settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean)
+
   return (
-    <section id="menu" className="section-light relative scroll-mt-16 pt-20 pb-24 md:pt-28">
+    <section id="menu" className="section-light relative scroll-mt-16 pt-14 pb-24 sm:pt-16 md:pt-20">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow text-ink-soft">Ismail Menu</p>
-            <h2 className="mt-3 font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
-              Biryani, starters, curries & more
-            </h2>
-          </div>
-          <p className="max-w-sm text-ink-soft">
+        <header className="max-w-md">
+          <p className="text-[0.6875rem] font-bold tracking-[0.24em] text-ink-soft uppercase">Browse · Order</p>
+          <h2 className="mt-3 font-display text-[clamp(2.25rem,6vw,3.25rem)] leading-[0.95] font-[420] tracking-[-0.02em] text-ink">
+            Ismail Menu
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-ink-soft">
+            Biryani, starters, curries & more.{" "}
             {settings.orderingEnabled
-              ? `Veg, egg, and non-veg menus. Order for ${[settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean).join(" or ")} across Vijayawada.`
-              : "Online ordering is paused — browse the Ismail Menu and visit us when you are ready."}
+              ? `Veg, egg, and non-veg${
+                  orderModes.length
+                    ? ` — order for ${orderModes.join(" or ")} across Vijayawada.`
+                    : " across Vijayawada."
+                }`
+              : "Online ordering is paused — browse here and visit us when you are ready."}
           </p>
-        </div>
+        </header>
       </div>
 
       {/* Sticky category + filter bar */}

@@ -49,11 +49,13 @@ export function Showcase() {
   const key = picked.map((d) => d.id).join("|")
 
   return (
-    <div id="plates">
-      <h2 className="sr-only">Ismail Specials</h2>
+    <div id="plates" className="scroll-mt-16">
       <DishOrbitCarousel
         key={key}
         dishes={items}
+        sectionTitle="Ismail Specials"
+        sectionOverline="On the pass · Biryani"
+        sectionDescription="Signature dum biryanis from our kitchen — slow-cooked, one plate at a time. Swipe through tonight's picks."
         skipTo="#menu"
         renderDetails={(item) => {
           const d = picked.find((x) => x.id === item.id)!

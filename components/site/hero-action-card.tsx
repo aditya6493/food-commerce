@@ -23,7 +23,7 @@ export function HeroActionCard({
   icon: ReactNode
   eyebrow: string
   title: string
-  description: string
+  description?: string
   meta?: ReactNode
   cta: string
   /** Minimal layout for the mobile two-column grid. */
@@ -52,11 +52,11 @@ export function HeroActionCard({
       <div className="flex items-start justify-between gap-3">
         <span
           className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
+            "inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
             emphasis === "primary"
               ? "bg-brand-secondary/14 ring-brand-secondary/25 text-brand-secondary"
               : "bg-white/6 ring-white/10 text-brand-secondary/80",
-            "[&_svg]:size-[1.125rem]",
+            "[&_svg]:size-7",
           )}
           aria-hidden
         >
@@ -66,13 +66,23 @@ export function HeroActionCard({
           {eyebrow}
         </p>
       </div>
-      <p className="mt-3.5 font-display text-[1.0625rem] font-semibold leading-[1.15] tracking-[-0.03em] text-brand-secondary">
+      <p
+        className={cn(
+          "font-display text-[1.0625rem] font-semibold leading-[1.15] tracking-[-0.03em] text-brand-secondary",
+          description ? "mt-3.5" : "mt-3 flex-1",
+        )}
+      >
         {title}
       </p>
-      <p className="mt-2 flex-1 text-[0.75rem] leading-[1.45] text-brand-secondary/68">{description}</p>
+      {description ? (
+        <p className="mt-2 flex-1 text-[0.75rem] leading-[1.45] text-brand-secondary/68">{description}</p>
+      ) : (
+        <div className="min-h-0 flex-1" aria-hidden />
+      )}
       <span
         className={cn(
-          "mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-[0.75rem] font-semibold transition",
+          "inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-[0.75rem] font-semibold transition",
+          description ? "mt-4" : "mt-3",
           emphasis === "primary"
             ? "bg-brand-secondary text-brand-primary shadow-[0_10px_28px_-18px_rgb(235_213_200_/_0.85)] group-hover:bg-brand-secondary/95"
             : "bg-brand-secondary/12 text-brand-secondary ring-1 ring-brand-secondary/20 group-hover:bg-brand-secondary/16",
@@ -95,7 +105,9 @@ export function HeroActionCard({
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-[1.25rem] font-semibold leading-tight tracking-[-0.02em]">{title}</p>
-          <p className="mt-2 text-[0.8125rem] leading-relaxed text-brand-secondary/72">{description}</p>
+          {description ? (
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-brand-secondary/72">{description}</p>
+          ) : null}
         </div>
       </div>
       {meta ? <div className="mt-3 border-t border-brand-secondary/12 pt-3">{meta}</div> : null}
