@@ -34,7 +34,7 @@ export function Wordmark({
 }) {
   const { settings } = useStore()
   const logoBox = cn(
-    "relative block aspect-[7553/1242] h-[1.7rem] w-auto max-w-[min(16rem,calc(100vw-7.5rem))] shrink-0 sm:h-[1.9rem] lg:h-[2.35rem]",
+    "relative block aspect-[7553/1242] h-[1.7rem] w-full max-w-[16rem] sm:h-[1.9rem] lg:h-[2.35rem]",
     className,
   )
 
@@ -53,7 +53,7 @@ export function Wordmark({
   const src = settings.logoUrl!
   const vector = src.endsWith(".svg")
   return (
-    <span className={cn(logoBox, !vector && "w-40")}>
+    <span className={cn(logoBox, !vector && "max-w-[10rem] sm:max-w-[12rem]")}>
       <Image
         src={src}
         alt={settings.name}
@@ -88,29 +88,45 @@ export function SiteHeader() {
           scrolled && "shadow-[0_1px_0_var(--line)]",
         )}
       >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-8 lg:px-12">
-        <Link href="/" className="-my-2 min-w-0 shrink-0 py-2 text-ink" aria-label="Home">
+      <div
+        className={cn(
+          "mx-auto flex h-16 w-full max-w-[1440px] min-w-0 items-center gap-2",
+          "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
+          "sm:gap-4 sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]",
+          "md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-3 lg:gap-5 lg:pl-12 lg:pr-12 xl:gap-8",
+        )}
+      >
+        <Link
+          href="/"
+          className="-my-2 min-w-0 flex-1 overflow-hidden py-2 text-ink md:flex-none md:overflow-visible md:pr-1 md:max-w-[9.5rem] lg:max-w-[11rem] xl:max-w-[14rem]"
+          aria-label="Home"
+        >
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center justify-center gap-5 md:flex lg:gap-7">
-          {LINKS.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className="relative whitespace-nowrap text-[0.9375rem] font-medium text-ink/75 transition hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3"
-            >
-              {l.label}
-            </a>
-          ))}
+        <nav
+          aria-label="Main"
+          className="hidden min-w-0 justify-center px-1 md:flex lg:px-2"
+        >
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 lg:gap-x-4 xl:gap-x-6">
+            {LINKS.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className="relative shrink-0 whitespace-nowrap text-[0.8125rem] font-medium text-ink/75 transition hover:text-ink lg:text-sm xl:text-[0.9375rem] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-4 md:ml-0">
-          <OpenStatus className="hidden lg:inline-flex" />
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-3 xl:gap-4">
+          <OpenStatus className="hidden max-w-[10.5rem] shrink-0 lg:inline-flex [&_span:last-child]:truncate" />
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="relative inline-flex h-11 items-center gap-2 rounded-full bg-ink pr-4 pl-3.5 text-[0.9375rem] font-medium text-brand-primary transition hover:bg-ink/90"
+            className="relative inline-flex h-11 max-w-full items-center gap-1.5 rounded-full bg-ink pr-3 pl-3 text-[0.9375rem] font-medium text-brand-primary transition hover:bg-ink/90 sm:gap-2 sm:pr-4 sm:pl-3.5"
             aria-label={`Your order, ${count} ${count === 1 ? "item" : "items"}`}
           >
             <ShoppingBag className="size-[1.1rem]" />

@@ -89,6 +89,37 @@
   }
 }
 
+@keyframes hero-mobile-logo-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.1rem, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-mobile-logo-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.4rem, 0);
+  }
+}
+
+@keyframes hero-mobile-logo-gleam {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 28px rgb(0 0 0 / 0.42)) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 12px 36px rgb(0 0 0 / 0.38)) brightness(1.08);
+  }
+}
+
 @keyframes carousel-arrow-nudge-right {
   0%,
   100% {
