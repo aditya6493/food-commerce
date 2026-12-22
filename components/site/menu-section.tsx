@@ -1,35 +1,72 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ChevronDown, Minus, Plus } from "lucide-react"
-import { useMediaQuery } from "@/hooks/use-media-query"
-import type { MenuGroup } from "@/lib/menu-section"
+import { Minus, Plus } from "lucide-react"
+import { MENU_SECTION_NAV_SHORT, buildMenuGroups, type MenuGroup, type MenuSectionKey } from "@/lib/menu-section"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import { formatPrice } from "@/lib/money"
 import { DIETARY_LABELS } from "@/lib/labels"
 import { dishMenuBlurb } from "@/lib/dish-menu-blurb"
-import { buildMenuGroups } from "@/lib/menu-section"
 import { dishPath } from "@/lib/site-links"
 import {
   MENU_STREAM_FILTER_LABELS,
   MENU_STREAM_FILTERS,
   categoryMenuStream,
+  dishMenuStream,
+  MENU_STREAM_LABELS,
   type MenuStreamFilter,
 } from "@/lib/menu-stream"
 import type { Dish } from "@/lib/types"
-import { DishImage } from "./dish-image"
 import { MenuStreamIcon } from "./menu-stream-icon"
 import { cn } from "@/lib/utils"
 
-function MenuStreamFilterLabel({ lane }: { lane: MenuStreamFilter }) {
+/** Height of the sticky dietary filter row (keep in sync with aside `top` + category `scroll-mt`). */
+const MENU_FILTER_STICKY = "3.25rem"
+
+function MenuStreamFilterLabel({ lane, bold }: { lane: MenuStreamFilter; bold?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      {lane !== "all" ? <MenuStreamIcon stream={lane} /> : null}
+    <span className={cn("inline-flex items-center", bold ? "gap-2 text-sm font-bold" : "gap-1.5")}>
+      {lane !== "all" ? <MenuStreamIcon stream={lane} className={bold ? "size-4" : undefined} /> : null}
       {MENU_STREAM_FILTER_LABELS[lane]}
     </span>
+  )
+}
+
+function menuStreamFilterPillClass(active: boolean) {
+  return cn(
+    "inline-flex items-center rounded-full px-4 py-2 text-[0.8125rem] font-bold tracking-wide transition disabled:opacity-35",
+    active ? "bg-ink text-paper shadow-sm" : "text-ink-soft ring-1 ring-ink/15 hover:bg-ink/[0.04] hover:text-ink",
+  )
+}
+
+function MenuStreamFilters({
+  stream,
+  streamCounts,
+  onStream,
+}: {
+  stream: MenuStreamFilter
+  streamCounts: Record<MenuStreamFilter, number>
+  onStream: (lane: MenuStreamFilter) => void
+}) {
+  return (
+  <>
+      {MENU_STREAM_FILTERS.map((lane) => (
+        <button
+          key={lane}
+          type="button"
+          disabled={streamCounts[lane] === 0}
+          aria-pressed={stream === lane}
+          onClick={() => onStream(lane)}
+          className={menuStreamFilterPillClass(stream === lane)}
+        >
+          <MenuStreamFilterLabel lane={lane} />
+        </button>
+      ))}
+    </>
   )
 }
 
@@ -37,9 +74,9 @@ export function MenuSection() {
   const { categories, dishes, settings } = useStore()
   const [stream, setStream] = useState<MenuStreamFilter>("all")
   const [active, setActive] = useState<string | null>(null)
-  const [mobileOpen, setMobileOpen] = useState<string | null>(null)
-  const mobileAccordion = useMediaQuery("(max-width: 1023px)")
-  const tabsRef = useRef<HTMLDivElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
+  const scrollSpySuppressed = useRef(false)
+  const streamFilterReady = useRef(false)
 
   const groups = useMemo(() => buildMenuGroups(categories, dishes, stream), [categories, dishes, stream])
 
@@ -62,12 +99,21 @@ export function MenuSection() {
     let frame = 0
     const update = () => {
       frame = 0
+      if (scrollSpySuppressed.current) return
       const line =
         (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
         (parseFloat(getComputedStyle(els[0]).scrollMarginTop) || 0) +
         8
+      const firstTop = els[0].getBoundingClientRect().top
+      const lastBottom = els[els.length - 1].getBoundingClientRect().bottom
       let current = els[0]
-      for (const el of els) if (el.getBoundingClientRect().top <= line) current = el
+      if (firstTop > line) {
+        current = els[0]
+      } else if (lastBottom <= line) {
+        current = els[els.length - 1]
+      } else {
+        for (const el of els) if (el.getBoundingClientRect().top <= line) current = el
+      }
       setActive(current.id.replace("cat-", ""))
     }
     const schedule = () => {
@@ -84,21 +130,38 @@ export function MenuSection() {
   }, [groups])
 
   useEffect(() => {
-    const tab = tabsRef.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`)
-    if (tab && tabsRef.current) {
-      tabsRef.current.scrollTo({ left: tab.offsetLeft - 16, behavior: "smooth" })
-    }
+    const tab = asideRef.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`)
+    tab?.scrollIntoView({ block: "nearest", behavior: "smooth" })
   }, [active])
 
   useEffect(() => {
     const first = groups[0]?.id ?? null
     setActive(first)
-    setMobileOpen(first)
+  }, [groups])
+
+  useEffect(() => {
+    if (!streamFilterReady.current) {
+      streamFilterReady.current = true
+      return
+    }
+    const first = groups[0]?.id ?? null
+    if (!first) return
+
+    setActive(first)
+    scrollSpySuppressed.current = true
+    const releaseSpy = window.setTimeout(() => {
+      scrollSpySuppressed.current = false
+    }, 480)
+
+    requestAnimationFrame(() => {
+      document.getElementById(`cat-${first}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+
+    return () => window.clearTimeout(releaseSpy)
   }, [stream, groups])
 
   const focusCategory = (id: string) => {
     setActive(id)
-    if (mobileAccordion) setMobileOpen(id)
     requestAnimationFrame(() => {
       document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
@@ -107,9 +170,13 @@ export function MenuSection() {
   const orderModes = [settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean)
 
   return (
-    <section id="menu" className="section-light relative scroll-mt-16 pt-14 pb-24 sm:pt-16 md:pt-20">
+    <section
+      id="menu"
+      className="section-light relative scroll-mt-16 pt-14 pb-24 sm:pt-16 md:pt-20"
+      style={{ ["--menu-filter-sticky-h" as string]: MENU_FILTER_STICKY }}
+    >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <header className="max-w-md">
+        <header className="max-w-2xl">
           <p className="text-[0.6875rem] font-bold tracking-[0.24em] text-ink-soft uppercase">Browse · Order</p>
           <h2 className="mt-3 font-display text-[clamp(2.25rem,6vw,3.25rem)] leading-[0.95] font-[420] tracking-[-0.02em] text-ink">
             Ismail Menu
@@ -127,77 +194,58 @@ export function MenuSection() {
         </header>
       </div>
 
-      {/* Sticky category + filter bar */}
-      <div className="sticky top-[var(--site-chrome-h)] z-30 mt-10 overflow-x-clip border-y border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 sm:px-8 lg:px-12">
-          <div ref={tabsRef} className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-2.5">
-            {groups.map((g) => (
-              <a
-                key={g.id}
-                href={`#cat-${g.id}`}
-                data-tab={g.id}
-                aria-current={active === g.id ? "true" : undefined}
-                onClick={(e) => {
-                  if (mobileAccordion) {
-                    e.preventDefault()
-                    focusCategory(g.id)
-                  }
-                }}
-                className={cn(
-                  "relative shrink-0 rounded-full px-4 py-2 text-sm font-medium transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1",
-                  active === g.id ? "bg-ink text-paper" : "text-ink/75 hover:bg-ink/5 hover:text-ink",
-                )}
-              >
-                {g.name}
-              </a>
-            ))}
-          </div>
-          <div
-            className="hidden shrink-0 rounded-full bg-ink/[0.06] p-1 ring-1 ring-ink/10 md:flex"
-            role="group"
-            aria-label="Menu type"
-          >
-            {MENU_STREAM_FILTERS.map((lane) => (
-              <button
-                key={lane}
-                type="button"
-                disabled={streamCounts[lane] === 0}
-                aria-pressed={stream === lane}
-                onClick={() => setStream(lane)}
-                className={cn(
-                  "relative rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-35",
-                  stream === lane ? "bg-ink text-paper shadow-sm" : "text-ink-soft hover:text-ink",
-                )}
-              >
-                <MenuStreamFilterLabel lane={lane} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div
-          className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-line px-4 py-2 md:hidden"
-          role="group"
-          aria-label="Menu type"
-        >
-          {MENU_STREAM_FILTERS.map((lane) => (
-            <button
-              key={lane}
-              type="button"
-              disabled={streamCounts[lane] === 0}
-              aria-pressed={stream === lane}
-              onClick={() => setStream(lane)}
-              className={cn(
-                "relative shrink-0 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold ring-1 transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 disabled:opacity-35",
-                stream === lane ? "bg-ink text-paper ring-ink" : "text-ink-soft ring-ink/15",
-              )}
-            >
-              <MenuStreamFilterLabel lane={lane} />
-            </button>
-          ))}
+      <div
+        className="sticky top-[var(--site-chrome-h)] z-30 mt-8 border-b border-line bg-paper shadow-[0_10px_28px_-22px_rgb(19_41_75_/_0.35)]"
+        role="group"
+        aria-label="Menu type"
+      >
+        <div className="no-scrollbar mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 overflow-x-auto px-4 py-3 sm:px-8 lg:flex-wrap lg:px-12">
+          <MenuStreamFilters stream={stream} streamCounts={streamCounts} onStream={setStream} />
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-x-4 px-3 sm:grid-cols-[minmax(0,10.25rem)_minmax(0,1fr)] sm:gap-x-6 sm:px-8 md:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-x-10 lg:px-12 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] xl:gap-x-14">
+        <aside ref={asideRef} className="relative z-20 min-w-0 border-r border-line/80 pr-1 sm:pr-2" aria-label="Menu categories">
+          <div className="sticky top-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h))] max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-0.75rem)] overflow-y-auto pt-6 pb-8 [scrollbar-width:thin]">
+            <p className="mb-3 hidden text-[0.625rem] font-bold tracking-[0.22em] text-ink-soft uppercase sm:block">Categories</p>
+            <nav className="flex flex-col gap-0.5 sm:gap-1">
+              {groups.map((g) => {
+                const on = active === g.id
+                const short = MENU_SECTION_NAV_SHORT[g.id as MenuSectionKey]
+                return (
+                  <a
+                    key={g.id}
+                    href={`#cat-${g.id}`}
+                    data-tab={g.id}
+                    title={g.name}
+                    aria-current={on ? "true" : undefined}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      focusCategory(g.id)
+                    }}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-r-lg border-l-[3px] py-2 pl-3 pr-2 text-left text-[0.6875rem] font-bold leading-[1.25] tracking-[0.08em] uppercase transition duration-200 sm:min-h-12 sm:py-2.5 sm:pl-3.5 sm:pr-2.5 sm:text-[0.75rem] sm:tracking-[0.1em] lg:text-[0.8125rem] lg:tracking-[0.11em]",
+                      on
+                        ? "border-brand-primary bg-ink/[0.06] text-ink shadow-[inset_0_0_0_1px_rgb(19_41_75/0.05)]"
+                        : "border-transparent text-ink-soft hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink",
+                    )}
+                  >
+                    {short ? (
+                      <>
+                        <span className="text-balance sm:hidden">{short}</span>
+                        <span className="hidden text-balance sm:inline">{g.name}</span>
+                      </>
+                    ) : (
+                      <span className="text-balance">{g.name}</span>
+                    )}
+                  </a>
+                )
+              })}
+            </nav>
+          </div>
+        </aside>
+
+        <div className="min-w-0 pt-6">
         {groups.length === 0 ? (
           <div className="py-24 text-center">
             <p className="font-display text-2xl">
@@ -211,18 +259,13 @@ export function MenuSection() {
           </div>
         ) : null}
         {groups.map((g) => (
-          <MenuCategoryBlock
-            key={g.id}
-            group={g}
-            mobileAccordion={mobileAccordion}
-            mobileOpen={mobileOpen}
-            onMobileToggle={(id, open) => setMobileOpen(open ? id : null)}
-          />
+          <MenuCategoryBlock key={g.id} group={g} />
         ))}
         <p className="pt-8 text-sm text-ink-soft">
           Allergen information is listed on every dish. Tell us about allergies when you order — our kitchen handles
           all 14 major allergens, so we can&apos;t guarantee any dish is completely free of traces.
         </p>
+        </div>
       </div>
     </section>
   )
@@ -232,165 +275,137 @@ function dishCount(group: MenuGroup) {
   return group.subsections.reduce((n, s) => n + s.dishes.length, 0)
 }
 
-function CategoryHeading({ group, compact }: { group: MenuGroup; compact?: boolean }) {
-  return (
-  <>
-      <h3
+function CategoryCover({
+  group,
+  size = "md",
+  className,
+}: {
+  group: MenuGroup
+  size?: "sm" | "md" | "banner"
+  className?: string
+}) {
+  if (size === "banner") {
+    return (
+      <div
         className={cn(
-          "font-display font-semibold tracking-[-0.03em] text-ink",
-          compact
-            ? "text-left text-[clamp(1.65rem,6vw,2.1rem)] leading-tight"
-            : "text-[clamp(2.1rem,5vw,2.75rem)] leading-[0.95] lg:sticky lg:top-40 lg:text-4xl",
+          "relative aspect-[2.15/1] w-full overflow-hidden rounded-2xl bg-brand-primary shadow-[0_20px_50px_-28px_rgb(19_41_75_/_0.45)] ring-1 ring-ink/10",
+          className,
         )}
       >
+        <Image
+          src={group.imageUrl}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 52vw, 92vw"
+          unoptimized={group.imageUrl.startsWith("data:")}
+          className="object-cover"
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-primary/55 via-transparent to-transparent" />
+      </div>
+    )
+  }
+
+  const frame = cn(
+    "category-cover-frame",
+    size === "sm" && "w-[3.25rem] aspect-[13/18] sm:w-[3.75rem]",
+    size === "md" && "w-[4.25rem] aspect-[13/18] sm:w-20",
+    className,
+  )
+  return (
+    <div className={frame}>
+      <div className="category-cover">
+        <Image
+          src={group.imageUrl}
+          alt=""
+          fill
+          sizes={size === "sm" ? "3.75rem" : "5rem"}
+          unoptimized={group.imageUrl.startsWith("data:")}
+          className="object-cover"
+        />
+      </div>
+    </div>
+  )
+}
+
+function CategorySectionIntro({ group }: { group: MenuGroup }) {
+  return (
+    <header className="mt-6">
+      {group.note ? (
+        <p className="text-[0.6875rem] font-bold tracking-[0.22em] text-ink-soft uppercase">{group.note}</p>
+      ) : null}
+      <h3 className="mt-2 font-display text-[clamp(2rem,4vw,2.75rem)] leading-[0.95] font-semibold tracking-[-0.03em] text-ink">
         {group.name}
       </h3>
-      {group.note ? (
-        <p className={cn("mt-2 text-ink-soft", compact ? "text-sm" : "mt-3 text-base lg:sticky lg:top-[12.75rem]")}>
-          {group.note}
-        </p>
-      ) : null}
-    </>
+      <div aria-hidden className="mt-5 h-px w-full bg-ink/14" />
+    </header>
   )
 }
 
-function SubcategoryHeading({ name }: { name: string }) {
+function DishList({ dishes, compact }: { dishes: Dish[]; compact?: boolean }) {
   return (
-    <h4 className="mb-5">
-      <span className="inline-flex max-w-full items-center rounded-lg bg-ink/[0.07] px-4 py-2.5 font-display text-[1.2rem] font-semibold tracking-[-0.02em] text-ink ring-1 ring-ink/12 sm:text-[1.35rem]">
-        {name}
-      </span>
-    </h4>
-  )
-}
-
-function DishList({ dishes }: { dishes: Dish[] }) {
-  return (
-    <ul className="grid gap-x-10 xl:grid-cols-2">
+    <ul className={cn("grid gap-x-10", !compact && "xl:grid-cols-2")}>
       {dishes.map((d) => (
-        <MenuRow key={d.id} dish={d} />
+        <MenuRow key={d.id} dish={d} compact={compact} />
       ))}
     </ul>
   )
 }
 
-function MenuSubsections({ group, nestedAccordion }: { group: MenuGroup; nestedAccordion: boolean }) {
-  if (!nestedAccordion) {
-    return (
-      <div className="space-y-12">
-        {group.subsections.map((sub) => (
-          <div key={sub.name || `${group.id}-default`}>
-            {sub.name ? <SubcategoryHeading name={sub.name} /> : null}
-            <DishList dishes={sub.dishes} />
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  return (
-    <div className="space-y-3 border-t border-line pt-4">
-      {group.subsections.map((sub, i) => {
-        const key = sub.name || `${group.id}-sub-${i}`
-        const label = sub.name || group.name
-        return (
-          <details key={key} className="menu-accordion group/sub rounded-lg bg-ink/[0.03] ring-1 ring-ink/8" open={i === 0}>
-            <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5">
-              <span className="min-w-0 font-display text-lg font-semibold tracking-[-0.02em] text-ink">{label}</span>
-              <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-ink-soft">
-                {sub.dishes.length} items
-                <ChevronDown className="size-4 transition group-open/sub:rotate-180" aria-hidden />
-              </span>
-            </summary>
-            <div className="border-t border-line px-2 pb-3 pt-1">
-              <DishList dishes={sub.dishes} />
-            </div>
-          </details>
-        )
-      })}
-    </div>
-  )
-}
-
-function MenuCategoryBlock({
-  group,
-  mobileAccordion,
-  mobileOpen,
-  onMobileToggle,
-}: {
-  group: MenuGroup
-  mobileAccordion: boolean
-  mobileOpen: string | null
-  onMobileToggle: (id: string, open: boolean) => void
-}) {
+function MenuCategoryBlock({ group }: { group: MenuGroup }) {
   const count = dishCount(group)
-  const nestedSubAccordion = mobileAccordion && group.subsections.filter((s) => s.name).length > 1
-  const isOpen = !mobileAccordion || mobileOpen === group.id
+  const dishes = group.subsections.flatMap((sub) => sub.dishes)
 
   return (
     <div
       id={`cat-${group.id}`}
-      className="scroll-mt-[4.5rem] border-b border-line last:border-b-0 md:scroll-mt-12"
+      className="scroll-mt-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h)+0.35rem)] border-b border-line last:border-b-0"
     >
-      <button
-        type="button"
-        className="flex w-full items-start justify-between gap-4 px-1 py-5 text-left lg:hidden"
-        aria-expanded={isOpen}
-        aria-controls={`panel-${group.id}`}
-        onClick={() => onMobileToggle(group.id, mobileOpen !== group.id)}
-      >
-        <div className="min-w-0 flex-1">
-          <CategoryHeading group={group} compact />
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-ink-soft">{count} dishes</p>
+      <div id={`panel-${group.id}`} className="pb-10 pt-3 sm:pb-14 sm:pt-4 lg:pb-16">
+        <CategoryCover group={group} size="banner" className="rounded-xl sm:rounded-2xl" />
+        <CategorySectionIntro group={group} />
+        <div className="mt-6 sm:mt-8">
+          <DishList dishes={dishes} compact />
         </div>
-        <ChevronDown
-          className={cn("mt-2 size-6 shrink-0 text-ink transition", isOpen && "rotate-180")}
-          aria-hidden
-        />
-      </button>
-
-      <div
-        id={`panel-${group.id}`}
-        className={cn(
-          "grid gap-x-12 pb-6 lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:py-16",
-          !isOpen && "max-lg:hidden",
-        )}
-      >
-        <div className="mb-8 hidden lg:mb-0 lg:block">
-          <CategoryHeading group={group} />
-          <p className="mt-4 text-xs font-medium text-ink-soft">{count} dishes</p>
-        </div>
-        <MenuSubsections group={group} nestedAccordion={nestedSubAccordion && isOpen} />
+        <p className="mt-6 text-xs font-medium text-ink-soft">{count} dishes</p>
       </div>
     </div>
   )
 }
 
-function MenuRow({ dish }: { dish: Dish }) {
-  const { settings } = useStore()
+function MenuRow({ dish, compact }: { dish: Dish; compact?: boolean }) {
+  const { categories, settings } = useStore()
   const { add, setQuantity, lines } = useCart()
   const inCart = lines.find((l) => l.dishId === dish.id)?.quantity ?? 0
   const canOrder = dish.available && settings.orderingEnabled
   const blurb = dishMenuBlurb(dish)
+  const stream = dishMenuStream(dish, categories)
+  const extraDietary = dish.dietary.filter((t) => t !== "vegetarian" && t !== "vegan")
 
   return (
-    <li className="relative flex gap-4 border-b border-line py-5 last:border-b-0 sm:gap-5 xl:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+    <li
+      className={cn(
+        "relative flex gap-3 border-b border-line py-5 last:border-b-0 sm:gap-4",
+        !compact && "xl:[&:nth-last-child(2):nth-child(odd)]:border-b-0",
+      )}
+    >
       <Link
         href={dishPath(dish.id)}
         scroll={false}
-        className="flex min-w-0 flex-1 gap-4 text-left sm:gap-5"
+        className="flex min-w-0 flex-1 text-left"
         aria-label={`${dish.name}. View details`}
       >
-        <DishImage
-          src={dish.imageUrl}
-          alt=""
-          sizes="96px"
-          className={cn("w-[4.75rem] shrink-0 sm:w-24", !dish.available && "opacity-50 grayscale")}
-        />
-        <span className="min-w-0 flex-1 pt-1">
-          <span className="flex items-baseline gap-3">
-            <span className="font-display text-xl leading-tight text-ink">{dish.name}</span>
-            <span className="tabular ml-auto shrink-0 text-[0.9375rem] font-medium text-ink">
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 translate-y-px" title={MENU_STREAM_LABELS[stream]}>
+                <MenuStreamIcon stream={stream} className="size-4" />
+                <span className="sr-only">{MENU_STREAM_LABELS[stream]}</span>
+              </span>
+              <span className={cn("font-display leading-tight text-ink", compact ? "text-lg" : "text-xl")}>
+                {dish.name}
+              </span>
+            </span>
+            <span className="tabular shrink-0 font-medium text-ink text-[0.9375rem]">
               {formatPrice(dish.priceCents, settings.currency, settings.locale)}
             </span>
           </span>
@@ -403,7 +418,7 @@ function MenuRow({ dish }: { dish: Dish }) {
             {!dish.available ? (
               <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">Sold out</span>
             ) : null}
-            {dish.dietary.map((t) => (
+            {extraDietary.map((t) => (
               <abbr
                 key={t}
                 title={DIETARY_LABELS[t].label}

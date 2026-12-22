@@ -1,7 +1,7 @@
 "use client"
 
 import type { MouseEvent, ReactNode } from "react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { CalendarCheck, Home, Navigation, Phone, UtensilsCrossed } from "lucide-react"
@@ -10,6 +10,8 @@ import { outletCalls, outletDirections, SITE_PATHS } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
 const DOCK_H = "4.25rem"
+const DOCK_SCROLL_DELTA = 10
+const DOCK_SHOW_NEAR_TOP = 72
 
 type SectionId = "plates" | "combos" | "menu" | "visit" | "book"
 
@@ -159,6 +161,31 @@ export function SiteMobileNav() {
   const [visibleSection, setVisibleSection] = useState<SectionId | null>(null)
   const [directionsOpen, setDirectionsOpen] = useState(false)
   const [callsOpen, setCallsOpen] = useState(false)
+  const [dockVisible, setDockVisible] = useState(true)
+  const lastScrollY = useRef(0)
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (directionsOpen || callsOpen) {
+        setDockVisible(true)
+        lastScrollY.current = y
+        return
+      }
+      if (y <= DOCK_SHOW_NEAR_TOP) {
+        setDockVisible(true)
+      } else {
+        const delta = y - lastScrollY.current
+        if (delta > DOCK_SCROLL_DELTA) setDockVisible(false)
+        else if (delta < -DOCK_SCROLL_DELTA) setDockVisible(true)
+      }
+      lastScrollY.current = y
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [callsOpen, directionsOpen, pathname])
 
   useEffect(() => {
     const read = () => setHash(window.location.hash)
@@ -306,8 +333,19 @@ export function SiteMobileNav() {
 
   return (
     <>
-      <div aria-hidden className="h-[calc(4.25rem+1rem+env(safe-area-inset-bottom))] lg:hidden" />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden">
+      <div
+        aria-hidden
+        className={cn(
+          "lg:hidden transition-[height] duration-300 ease-out motion-reduce:transition-none",
+          dockVisible ? "h-[calc(4.25rem+1rem+env(safe-area-inset-bottom))]" : "h-0",
+        )}
+      />
+      <div
+        className={cn(
+          "pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden transition-transform duration-300 ease-out motion-reduce:transition-none",
+          !dockVisible && "translate-y-[calc(100%+1rem)] motion-reduce:translate-y-0",
+        )}
+      >
         <div className="relative px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-3">
         <NavOutletSheet
           open={directionsOpen && multiDirections}
@@ -367,7 +405,7 @@ export function SiteMobileNav() {
           <NavItem label="Book" href={SITE_PATHS.book} active={bookActive} onClick={onBookClick}>
             <CalendarCheck className="size-[1.125rem]" strokeWidth={bookActive ? 2.35 : 2} />
           </NavItem>
-          <NavItem label="Menu" href={SITE_PATHS.plates} active={menuActive} onClick={(e) => goToSection(e, "plates")}>
+          <NavItem label="Menu" href={SITE_PATHS.menu} active={menuActive} onClick={(e) => goToSection(e, "menu")}>
             <UtensilsCrossed className="size-[1.125rem]" strokeWidth={menuActive ? 2.35 : 2} />
           </NavItem>
           <NavItem

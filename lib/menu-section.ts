@@ -5,6 +5,7 @@ import {
   type MenuStream,
   type MenuStreamFilter,
 } from "./menu-stream"
+import { menuSectionImage } from "./menu-section-images"
 import type { Category, Dish } from "./types"
 
 /** Customer-facing menu tabs (simple names, many kitchen categories roll up here). */
@@ -43,6 +44,14 @@ export const MENU_SECTION_LABELS: Record<MenuSectionKey, string> = {
   more: "More",
 }
 
+/** Shorter sidebar labels on narrow screens (avoids awkward wraps). */
+export const MENU_SECTION_NAV_SHORT: Partial<Record<MenuSectionKey, string>> = {
+  chinese: "Noodles",
+  sides: "Sides",
+  starters: "Starters",
+  tandoori: "Tandoori",
+}
+
 export const MENU_SECTION_NOTES: Partial<Record<MenuSectionKey, string>> = {
   soups: "Comfort bowls to start",
   biryani: "Slow-cooked dum style",
@@ -60,6 +69,8 @@ export type MenuGroup = {
   id: MenuSectionKey
   name: string
   note: string
+  imageUrl: string
+  imageAlt: string
   subsections: MenuSubsection[]
 }
 
@@ -137,10 +148,14 @@ export function buildMenuGroups(categories: Category[], dishes: Dish[], stream: 
     if (!subsections.length) continue
 
     const noteFromCats = cats.find((c) => c.note && !/^(veg|egg|non-veg) menu$/i.test(c.note))?.note
+    const sectionDishes = subsections.flatMap((s) => s.dishes)
+    const cover = menuSectionImage(key, sectionDishes)
     groups.push({
       id: key,
       name: MENU_SECTION_LABELS[key],
       note: MENU_SECTION_NOTES[key] ?? noteFromCats ?? "",
+      imageUrl: cover.url,
+      imageAlt: cover.alt,
       subsections,
     })
   }

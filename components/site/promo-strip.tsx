@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useStore } from "@/components/providers/store-provider"
 import { cn } from "@/lib/utils"
 
 const PROMO_STRIP_H = "2.75rem"
+const SCROLL_HIDE_AFTER = 24
 
 /** Top-of-site offer bar; hidden when promo text is empty. */
 export function PromoStrip() {
@@ -12,17 +13,36 @@ export function PromoStrip() {
   const text = settings.promoText.trim()
   const link = settings.promoLink.trim()
   const visible = text.length > 0
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--site-promo-h", visible ? PROMO_STRIP_H : "0px")
-    document.documentElement.classList.toggle("has-promo-strip", visible)
-    return () => {
-      document.documentElement.style.setProperty("--site-promo-h", "0px")
-      document.documentElement.classList.remove("has-promo-strip")
-    }
+    if (!visible) return
+    const onScroll = () => setScrolled(window.scrollY > SCROLL_HIDE_AFTER)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [visible])
 
+  useEffect(() => {
+    const applyChrome = (open: boolean) => {
+      document.documentElement.style.setProperty("--site-promo-h", open ? PROMO_STRIP_H : "0px")
+      document.documentElement.classList.toggle("has-promo-strip", open)
+    }
+    if (!visible) {
+      applyChrome(false)
+      return () => applyChrome(false)
+    }
+    if (scrolled) {
+      const t = window.setTimeout(() => applyChrome(false), 260)
+      return () => window.clearTimeout(t)
+    }
+    applyChrome(true)
+    return () => applyChrome(false)
+  }, [visible, scrolled])
+
   if (!visible) return null
+
+  const collapsed = scrolled
 
   const rowClass =
     "whitespace-nowrap text-[0.8125rem] font-medium leading-none text-brand-primary sm:text-sm"
@@ -50,7 +70,13 @@ export function PromoStrip() {
   )
 
   return (
-    <div className="bg-brand-secondary">
+    <div
+      className={cn(
+        "overflow-hidden bg-brand-secondary transition-[max-height,opacity] duration-300 ease-out motion-reduce:transition-none",
+        collapsed ? "max-h-0 opacity-0" : "max-h-[2.75rem] opacity-100",
+      )}
+      aria-hidden={collapsed}
+    >
       <div className="mx-auto max-w-[1440px] sm:px-8 lg:px-12">
         {link ? (
           <a href={link} className="block hover:underline underline-offset-2">

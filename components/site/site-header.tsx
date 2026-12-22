@@ -14,16 +14,16 @@ import { PromoStrip } from "@/components/site/promo-strip"
 import { SITE_PATHS } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
-const LINKS = [
-  { href: SITE_PATHS.plates, label: "Ismail Specials" },
-  { href: SITE_PATHS.combos, label: "Ismail Combos" },
-  { href: SITE_PATHS.menu, label: "Ismail Menu" },
-  { href: SITE_PATHS.story, label: "Ismail Story" },
-  { href: SITE_PATHS.visit, label: "Visit Ismail" },
-]
+const NAV_LINKS = [
+  { href: SITE_PATHS.plates, label: "Specials", hint: "Signature biryani plates" },
+  { href: SITE_PATHS.combos, label: "Combos", hint: "Value meal bundles" },
+  { href: SITE_PATHS.menu, label: "Full menu", hint: "Everything we serve" },
+  { href: SITE_PATHS.story, label: "Our story", hint: "21 years in Vijayawada" },
+  { href: SITE_PATHS.visit, label: "Visit & hours", hint: "Bhavanipuram & Autonagar" },
+] as const
 
 const MOBILE_MENU_PANEL =
-  "bg-brand-secondary text-brand-primary [--ink:var(--brand-primary)] [--ink-soft:color-mix(in_oklab,var(--brand-primary)_42%,#6b7280)] [--line:rgb(19_41_75_/_0.14)] [--paper:var(--brand-secondary)] [--bone:var(--brand-primary)] [--brand:#b5453a]"
+  "bg-brand-primary text-brand-secondary [--ink:var(--brand-secondary)] [--ink-soft:color-mix(in_oklab,var(--brand-secondary)_58%,var(--brand-primary))] [--line:rgb(235_213_200_/_0.2)] [--paper:var(--brand-primary)] [--bone:var(--brand-secondary)] [--brand:#ebd5c8]"
 
 export function Wordmark({
   className,
@@ -109,9 +109,9 @@ export function SiteHeader() {
           className="hidden min-w-0 justify-center px-1 md:flex lg:px-2"
         >
           <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 lg:gap-x-4 xl:gap-x-6">
-            {LINKS.map((l) => (
+            {NAV_LINKS.map((l) => (
               <a
-                key={l.label}
+                key={l.href}
                 href={l.href}
                 className="relative shrink-0 whitespace-nowrap text-[0.8125rem] font-medium text-ink/75 transition hover:text-ink lg:text-sm xl:text-[0.9375rem] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3"
               >
@@ -156,37 +156,65 @@ export function SiteHeader() {
         <SheetContent
           side="top"
           showCloseButton={false}
-          className={cn("min-h-svh border-0 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10", MOBILE_MENU_PANEL)}
+          className={cn(
+            "flex min-h-svh flex-col border-0 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10",
+            MOBILE_MENU_PANEL,
+          )}
         >
-          <div className="flex h-12 items-center justify-between">
-            <SheetTitle className="text-brand-primary">
-              <Wordmark onSecondary />
+          <div className="flex h-14 items-center justify-between gap-3">
+            <SheetTitle className="min-w-0 text-brand-secondary">
+              <Wordmark />
             </SheetTitle>
             <SheetClose
               render={
                 <button
                   type="button"
-                  className="grid size-11 place-items-center rounded-full text-brand-primary ring-1 ring-brand-primary/18"
+                  className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-secondary/10 text-brand-secondary ring-2 ring-brand-secondary/25"
                 />
               }
             >
-              <X className="size-5" />
+              <X className="size-5 stroke-[2.25]" />
               <span className="sr-only">Close navigation</span>
             </SheetClose>
           </div>
-          <nav aria-label="Mobile" className="mt-8 flex flex-col">
-            {LINKS.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-brand-primary/12 py-4 font-display text-3xl font-[400] tracking-[-0.02em] text-brand-primary"
-              >
-                {l.label}
-              </a>
-            ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false)
+              setOpen(true)
+            }}
+            className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-secondary py-4 font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-brand-primary shadow-[0_16px_40px_-12px_rgb(0_0_0_/_0.45)] transition active:scale-[0.98]"
+          >
+            <ShoppingBag className="size-5 stroke-[2.25]" aria-hidden />
+            Order now
+          </button>
+
+          <nav aria-label="Mobile" className="mt-8 min-h-0 flex-1">
+            <p className="text-[0.6875rem] font-bold tracking-[0.28em] text-brand-secondary/45 uppercase">
+              On the site
+            </p>
+            <ul className="mt-4 divide-y-2 divide-brand-secondary/14 border-y-2 border-brand-secondary/14">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="group block py-4 pr-1 transition active:opacity-80 sm:py-5"
+                  >
+                    <span className="font-display text-[clamp(2rem,9vw,3.15rem)] leading-[0.92] font-[420] tracking-[-0.03em] text-brand-secondary">
+                      {l.label}
+                    </span>
+                    <span className="mt-1.5 block text-[0.6875rem] font-bold tracking-[0.18em] text-brand-secondary/42 uppercase">
+                      {l.hint}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <OpenStatus className="mt-8 text-brand-primary/88" />
+
+          <OpenStatus tone="dark" className="mt-6 border-t-2 border-brand-secondary/14 pt-6 text-brand-secondary/78" />
         </SheetContent>
       </Sheet>
     </header>
