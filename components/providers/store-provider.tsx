@@ -1,6 +1,15 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
 import { readDemoDb, subscribeDemoDb } from "@/lib/demo-db"
 import type { StorefrontData } from "@/lib/types"
 
@@ -31,7 +40,7 @@ export function StoreProvider({
   const [latest, setLatest] = useState<{ base: StorefrontData; data: StorefrontData } | null>(null)
   const applyLatest = useCallback((data: StorefrontData) => setLatest({ base: initial, data }), [initial])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== "demo") return
     const sync = () => {
       const db = readDemoDb()

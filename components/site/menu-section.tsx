@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { memo, useEffect, useMemo, useRef, useState } from "react"
 import { Minus, Plus } from "lucide-react"
 import { MENU_SECTION_NAV_SHORT, buildMenuGroups, type MenuGroup, type MenuSectionKey } from "@/lib/menu-section"
 import { useStore } from "@/components/providers/store-provider"
@@ -74,9 +74,11 @@ export function MenuSection() {
   const { categories, dishes, settings } = useStore()
   const [stream, setStream] = useState<MenuStreamFilter>("all")
   const [active, setActive] = useState<string | null>(null)
-  const asideRef = useRef<HTMLElement>(null)
+  const asideNavRef = useRef<HTMLDivElement>(null)
+  const activeRef = useRef<string | null>(null)
   const scrollSpySuppressed = useRef(false)
-  const streamFilterReady = useRef(false)
+  const prevStream = useRef<MenuStreamFilter | null>(null)
+  const asideSyncedActive = useRef<string | null>(null)
 
   const groups = useMemo(() => buildMenuGroups(categories, dishes, stream), [categories, dishes, stream])
 
@@ -94,59 +96,96 @@ export function MenuSection() {
   // reached the spot where a tapped tab lands it (the page's scroll-padding plus
   // the section's scroll-margin, read from the CSS so the two never disagree).
   useEffect(() => {
-    const els = groups.map((g) => document.getElementById(`cat-${g.id}`)).filter(Boolean) as HTMLElement[]
-    if (!els.length) return
+    const first = groups[0]?.id ?? null
+    if (!first) {
+      activeRef.current = null
+      setActive(null)
+      return
+    }
+    if (!activeRef.current || !groups.some((g) => g.id === activeRef.current)) {
+      activeRef.current = first
+      setActive(first)
+    }
+  }, [groups])
+
+  useEffect(() => {
+    const sectionEls = groups.map((g) => document.getElementById(`cat-${g.id}`)).filter(Boolean) as HTMLElement[]
+    if (!sectionEls.length) return
+
+    let scrollLine = 0
+    const measureLine = () => {
+      scrollLine =
+        (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+        (parseFloat(getComputedStyle(sectionEls[0]).scrollMarginTop) || 0) +
+        8
+    }
+    measureLine()
+
     let frame = 0
     const update = () => {
       frame = 0
       if (scrollSpySuppressed.current) return
-      const line =
-        (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
-        (parseFloat(getComputedStyle(els[0]).scrollMarginTop) || 0) +
-        8
-      const firstTop = els[0].getBoundingClientRect().top
-      const lastBottom = els[els.length - 1].getBoundingClientRect().bottom
-      let current = els[0]
-      if (firstTop > line) {
-        current = els[0]
-      } else if (lastBottom <= line) {
-        current = els[els.length - 1]
+
+      const firstTop = sectionEls[0].getBoundingClientRect().top
+      const lastBottom = sectionEls[sectionEls.length - 1].getBoundingClientRect().bottom
+      let current = sectionEls[0]
+      if (firstTop > scrollLine) {
+        current = sectionEls[0]
+      } else if (lastBottom <= scrollLine) {
+        current = sectionEls[sectionEls.length - 1]
       } else {
-        for (const el of els) if (el.getBoundingClientRect().top <= line) current = el
+        for (const el of sectionEls) if (el.getBoundingClientRect().top <= scrollLine) current = el
       }
-      setActive(current.id.replace("cat-", ""))
+      const id = current.id.replace("cat-", "")
+      if (id === activeRef.current) return
+      activeRef.current = id
+      setActive(id)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     schedule()
+    const onResize = () => {
+      measureLine()
+      schedule()
+    }
     window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
+    window.addEventListener("resize", onResize)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
+      window.removeEventListener("resize", onResize)
     }
   }, [groups])
 
   useEffect(() => {
-    const tab = asideRef.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`)
-    tab?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    if (!active || asideSyncedActive.current === active) return
+    asideSyncedActive.current = active
+    const nav = asideNavRef.current
+    const tab = nav?.querySelector<HTMLElement>(`[data-tab="${active}"]`)
+    if (!nav || !tab) return
+    requestAnimationFrame(() => {
+      const tabTop = tab.offsetTop
+      const tabBottom = tabTop + tab.offsetHeight
+      const viewTop = nav.scrollTop
+      const viewBottom = viewTop + nav.clientHeight
+      if (tabTop < viewTop) nav.scrollTop = tabTop
+      else if (tabBottom > viewBottom) nav.scrollTop = tabBottom - nav.clientHeight
+    })
   }, [active])
 
   useEffect(() => {
-    const first = groups[0]?.id ?? null
-    setActive(first)
-  }, [groups])
-
-  useEffect(() => {
-    if (!streamFilterReady.current) {
-      streamFilterReady.current = true
+    if (prevStream.current === null) {
+      prevStream.current = stream
       return
     }
+    if (prevStream.current === stream) return
+    prevStream.current = stream
+
     const first = groups[0]?.id ?? null
     if (!first) return
 
+    activeRef.current = first
     setActive(first)
     scrollSpySuppressed.current = true
     const releaseSpy = window.setTimeout(() => {
@@ -161,7 +200,13 @@ export function MenuSection() {
   }, [stream, groups])
 
   const focusCategory = (id: string) => {
+    activeRef.current = id
+    asideSyncedActive.current = id
     setActive(id)
+    scrollSpySuppressed.current = true
+    window.setTimeout(() => {
+      scrollSpySuppressed.current = false
+    }, 520)
     requestAnimationFrame(() => {
       document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
@@ -195,7 +240,7 @@ export function MenuSection() {
       </div>
 
       <div
-        className="sticky top-[var(--site-chrome-h)] z-30 mt-8 border-b border-line bg-paper shadow-[0_10px_28px_-22px_rgb(19_41_75_/_0.35)]"
+        className="sticky top-[var(--site-chrome-h)] z-30 mt-8 border-b border-line bg-paper shadow-[0_10px_28px_-22px_rgb(19_41_75_/_0.35)] will-change-transform [transform:translateZ(0)]"
         role="group"
         aria-label="Menu type"
       >
@@ -205,8 +250,11 @@ export function MenuSection() {
       </div>
 
       <div className="mx-auto max-w-[1440px] grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-x-4 px-3 sm:grid-cols-[minmax(0,10.25rem)_minmax(0,1fr)] sm:gap-x-6 sm:px-8 md:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-x-10 lg:px-12 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] xl:gap-x-14">
-        <aside ref={asideRef} className="relative z-20 min-w-0 border-r border-line/80 pr-1 sm:pr-2" aria-label="Menu categories">
-          <div className="sticky top-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h))] max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-0.75rem)] overflow-y-auto pt-6 pb-8 [scrollbar-width:thin]">
+        <aside className="relative z-20 min-w-0 border-r border-line/80 pr-1 sm:pr-2" aria-label="Menu categories">
+          <div
+            ref={asideNavRef}
+            className="sticky top-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h))] max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-0.75rem)] overflow-y-auto pt-6 pb-8 [scrollbar-width:thin]"
+          >
             <p className="mb-3 hidden text-[0.625rem] font-bold tracking-[0.22em] text-ink-soft uppercase sm:block">Categories</p>
             <nav className="flex flex-col gap-0.5 sm:gap-1">
               {groups.map((g) => {
@@ -258,8 +306,8 @@ export function MenuSection() {
             </button>
           </div>
         ) : null}
-        {groups.map((g) => (
-          <MenuCategoryBlock key={g.id} group={g} />
+        {groups.map((g, index) => (
+          <MenuCategoryBlock key={g.id} group={g} bannerPriority={index === 0} />
         ))}
         <p className="pt-8 text-sm text-ink-soft">
           Allergen information is listed on every dish. Tell us about allergies when you order — our kitchen handles
@@ -279,10 +327,12 @@ function CategoryCover({
   group,
   size = "md",
   className,
+  priority,
 }: {
   group: MenuGroup
   size?: "sm" | "md" | "banner"
   className?: string
+  priority?: boolean
 }) {
   if (size === "banner") {
     return (
@@ -297,6 +347,9 @@ function CategoryCover({
           alt=""
           fill
           sizes="(min-width: 1024px) 52vw, 92vw"
+          priority={priority}
+          loading={priority ? undefined : "lazy"}
+          decoding="async"
           unoptimized={group.imageUrl.startsWith("data:")}
           className="object-cover"
         />
@@ -351,17 +404,28 @@ function DishList({ dishes, compact }: { dishes: Dish[]; compact?: boolean }) {
   )
 }
 
-function MenuCategoryBlock({ group }: { group: MenuGroup }) {
+const MenuCategoryBlock = memo(function MenuCategoryBlock({
+  group,
+  bannerPriority,
+}: {
+  group: MenuGroup
+  bannerPriority?: boolean
+}) {
   const count = dishCount(group)
   const dishes = group.subsections.flatMap((sub) => sub.dishes)
 
   return (
     <div
       id={`cat-${group.id}`}
-      className="scroll-mt-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h)+0.35rem)] border-b border-line last:border-b-0"
+      className="menu-category-section scroll-mt-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h)+0.35rem)] border-b border-line last:border-b-0"
     >
       <div id={`panel-${group.id}`} className="pb-10 pt-3 sm:pb-14 sm:pt-4 lg:pb-16">
-        <CategoryCover group={group} size="banner" className="rounded-xl sm:rounded-2xl" />
+        <CategoryCover
+          group={group}
+          size="banner"
+          className="rounded-xl sm:rounded-2xl"
+          priority={bannerPriority}
+        />
         <CategorySectionIntro group={group} />
         <div className="mt-6 sm:mt-8">
           <DishList dishes={dishes} compact />
@@ -370,9 +434,9 @@ function MenuCategoryBlock({ group }: { group: MenuGroup }) {
       </div>
     </div>
   )
-}
+})
 
-function MenuRow({ dish, compact }: { dish: Dish; compact?: boolean }) {
+const MenuRow = memo(function MenuRow({ dish, compact }: { dish: Dish; compact?: boolean }) {
   const { categories, settings } = useStore()
   const { add, setQuantity, lines } = useCart()
   const inCart = lines.find((l) => l.dishId === dish.id)?.quantity ?? 0
@@ -468,4 +532,4 @@ function MenuRow({ dish, compact }: { dish: Dish; compact?: boolean }) {
       ) : null}
     </li>
   )
-}
+})

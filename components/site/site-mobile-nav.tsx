@@ -163,28 +163,46 @@ export function SiteMobileNav() {
   const [callsOpen, setCallsOpen] = useState(false)
   const [dockVisible, setDockVisible] = useState(true)
   const lastScrollY = useRef(0)
+  const dockVisibleRef = useRef(true)
+  const dockScrollFrame = useRef(0)
+
+  useEffect(() => {
+    dockVisibleRef.current = dockVisible
+  }, [dockVisible])
 
   useEffect(() => {
     lastScrollY.current = window.scrollY
+    const applyDock = (next: boolean) => {
+      if (next === dockVisibleRef.current) return
+      dockVisibleRef.current = next
+      setDockVisible(next)
+    }
     const onScroll = () => {
-      const y = window.scrollY
-      if (directionsOpen || callsOpen) {
-        setDockVisible(true)
+      if (dockScrollFrame.current) return
+      dockScrollFrame.current = requestAnimationFrame(() => {
+        dockScrollFrame.current = 0
+        const y = window.scrollY
+        if (directionsOpen || callsOpen) {
+          applyDock(true)
+          lastScrollY.current = y
+          return
+        }
+        if (y <= DOCK_SHOW_NEAR_TOP) {
+          applyDock(true)
+        } else {
+          const delta = y - lastScrollY.current
+          if (delta > DOCK_SCROLL_DELTA) applyDock(false)
+          else if (delta < -DOCK_SCROLL_DELTA) applyDock(true)
+        }
         lastScrollY.current = y
-        return
-      }
-      if (y <= DOCK_SHOW_NEAR_TOP) {
-        setDockVisible(true)
-      } else {
-        const delta = y - lastScrollY.current
-        if (delta > DOCK_SCROLL_DELTA) setDockVisible(false)
-        else if (delta < -DOCK_SCROLL_DELTA) setDockVisible(true)
-      }
-      lastScrollY.current = y
+      })
     }
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      if (dockScrollFrame.current) cancelAnimationFrame(dockScrollFrame.current)
+    }
   }, [callsOpen, directionsOpen, pathname])
 
   useEffect(() => {
@@ -238,12 +256,15 @@ export function SiteMobileNav() {
     return () => observer.disconnect()
   }, [onHome, pathname])
 
+  const hashScrollRef = useRef("")
+
   useEffect(() => {
     if (!onHome || typeof window === "undefined") return
     const id = window.location.hash.replace("#", "")
-    if (id === "plates" || id === "combos" || id === "menu" || id === "visit" || id === "book") {
-      requestAnimationFrame(() => scrollToSection(id))
-    }
+    if (id !== "plates" && id !== "combos" && id !== "menu" && id !== "visit" && id !== "book") return
+    if (hashScrollRef.current === id) return
+    hashScrollRef.current = id
+    requestAnimationFrame(() => scrollToSection(id as SectionId))
   }, [onHome, pathname, hash])
 
   const goToSection = useCallback(
@@ -342,7 +363,7 @@ export function SiteMobileNav() {
       />
       <div
         className={cn(
-          "pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden transition-transform duration-300 ease-out motion-reduce:transition-none",
+          "pointer-events-none fixed inset-x-0 bottom-0 z-40 will-change-transform [transform:translateZ(0)] lg:hidden transition-transform duration-300 ease-out motion-reduce:transition-none",
           !dockVisible && "translate-y-[calc(100%+1rem)] motion-reduce:translate-y-0",
         )}
       >

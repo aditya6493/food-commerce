@@ -194,6 +194,12 @@
     text-rendering: optimizeLegibility;
     overflow-x: clip;
     max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Long menu: skip off-screen layout until needed (smoother scroll on phones). */
+  .menu-category-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 42rem;
   }
   ::selection {
     background: color-mix(in oklab, var(--brand) 35%, transparent);
