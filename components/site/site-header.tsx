@@ -11,7 +11,7 @@ import { OpenStatus } from "./open-status"
 import { isDefaultLogoUrl } from "@/lib/brand"
 import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 import { PromoStrip } from "@/components/site/promo-strip"
-import { SITE_COMBOS_ENABLED, SITE_PATHS } from "@/lib/site-links"
+import { menuSiteHref, SITE_COMBOS_ENABLED, SITE_PATHS } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
 const NAV_LINKS = [
@@ -19,7 +19,7 @@ const NAV_LINKS = [
   ...(SITE_COMBOS_ENABLED
     ? [{ href: SITE_PATHS.combos, label: "Combos", hint: "Value meal bundles" } as const]
     : []),
-  { href: SITE_PATHS.menu, label: "Full menu", hint: "Everything we serve" },
+  { href: menuSiteHref(), label: "Full menu", hint: "Everything we serve" },
   { href: SITE_PATHS.story, label: "Our story", hint: "21 years in Vijayawada" },
   { href: SITE_PATHS.visit, label: "Visit & hours", hint: "Bhavanipuram & Autonagar" },
 ] as const

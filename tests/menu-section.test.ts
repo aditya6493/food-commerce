@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildMenuGroups, categoryMenuSection } from "@/lib/menu-section"
 import { categoryPosMenuGroup as posGroup } from "@/lib/pos-menu-import"
 import { ismailCategories, ismailDishes } from "@/lib/ismail-menu"
+import type { Dish } from "@/lib/types"
 
 describe("categoryPosMenuGroup", () => {
   it("maps admin categories to POS sheet groups", () => {
@@ -55,7 +56,7 @@ describe("buildMenuGroups", () => {
     const legacyCategories = [
       { id: "cat-veg-starters", name: "Veg Starters", note: "Veg menu", position: 0 },
     ]
-    const legacyDishes = [
+    const legacyDishes: Dish[] = [
       {
         id: "d1",
         categoryId: "cat-veg-starters",

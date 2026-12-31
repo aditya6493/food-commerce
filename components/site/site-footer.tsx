@@ -7,14 +7,14 @@ import { useStore } from "@/components/providers/store-provider"
 import { Wordmark } from "@/components/site/site-header"
 import { IsmailBiryaniLogo } from "@/components/site/ismail-biryani-logo"
 import { OpenStatus } from "@/components/site/open-status"
-import { directionsHref, SITE_COMBOS_ENABLED, SITE_PATHS, telHref } from "@/lib/site-links"
+import { directionsHref, menuSiteHref, SITE_COMBOS_ENABLED, SITE_PATHS, telHref } from "@/lib/site-links"
 import { getPublicSiteHost, getPublicSiteOrigin } from "@/lib/site-url"
 import { cn } from "@/lib/utils"
 
 const EXPLORE = [
   { href: SITE_PATHS.plates, label: "Ismail Specials" },
   ...(SITE_COMBOS_ENABLED ? [{ href: SITE_PATHS.combos, label: "Ismail Combos" } as const] : []),
-  { href: SITE_PATHS.menu, label: "Full menu" },
+  { href: menuSiteHref(), label: "Full menu" },
   { href: SITE_PATHS.story, label: "Our story" },
   { href: SITE_PATHS.visit, label: "Visit & hours" },
   { href: SITE_PATHS.reserve, label: "Reserve a table" },
@@ -237,7 +237,7 @@ export function SiteFooter() {
           <Link href={SITE_PATHS.home} className="transition hover:text-ink">
             Home
           </Link>
-          <Link href={SITE_PATHS.menu} className="transition hover:text-ink">
+          <Link href={menuSiteHref()} className="transition hover:text-ink">
             Menu
           </Link>
           <Link href={SITE_PATHS.book} className="transition hover:text-ink">

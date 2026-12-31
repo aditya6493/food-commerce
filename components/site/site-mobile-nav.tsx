@@ -6,7 +6,8 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { CalendarCheck, Home, Navigation, Phone, UtensilsCrossed } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
-import { outletCalls, outletDirections, SITE_PATHS } from "@/lib/site-links"
+import { menuSiteHref, outletCalls, outletDirections, SITE_PATHS } from "@/lib/site-links"
+import { getMenuPublicHost } from "@/lib/site-url"
 import { cn } from "@/lib/utils"
 
 const DOCK_H = "4.25rem"
@@ -282,7 +283,12 @@ export function SiteMobileNav() {
     hash !== "#reserve" &&
     visibleSection !== "visit" &&
     visibleSection !== "book"
-  const menuActive = pathname === SITE_PATHS.menu || pathname.startsWith(`${SITE_PATHS.menu}/`)
+  const onMenuSubdomain =
+    typeof window !== "undefined" && getMenuPublicHost() !== undefined && window.location.host === getMenuPublicHost()
+  const menuActive =
+    pathname === SITE_PATHS.menu ||
+    pathname.startsWith(`${SITE_PATHS.menu}/`) ||
+    (onMenuSubdomain && pathname === "/")
   const visitActive = onHome && directions.length === 0 && (hash === "#visit" || visibleSection === "visit")
   const callActive = callsOpen
   const goActive = visitActive || directionsOpen
@@ -413,7 +419,7 @@ export function SiteMobileNav() {
           <NavItem label="Book" href={SITE_PATHS.book} active={bookActive} onClick={onBookClick}>
             <CalendarCheck className="size-[1.125rem]" strokeWidth={bookActive ? 2.35 : 2} />
           </NavItem>
-          <NavItem label="Menu" href={SITE_PATHS.menu} active={menuActive}>
+          <NavItem label="Menu" href={menuSiteHref()} active={menuActive}>
             <UtensilsCrossed className="size-[1.125rem]" strokeWidth={menuActive ? 2.35 : 2} />
           </NavItem>
           <NavItem

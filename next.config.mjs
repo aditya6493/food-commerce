@@ -16,6 +16,17 @@
 const publicDemo = /^(1|true|yes|on)$/i.test(process.env.PUBLIC_DEMO_MODE ?? "")
 const SHOWCASE_ORIGIN = "https://profitstudio.app"
 
+function menuPublicHost() {
+  const raw = process.env.NEXT_PUBLIC_MENU_HOST?.trim()
+  if (!raw) return null
+  try {
+    const withProto = raw.includes("://") ? raw : `https://${raw}`
+    return new URL(withProto).host
+  } catch {
+    return null
+  }
+}
+
 function checkEnvironment() {
   const env = process.env
   if (publicDemo) {
@@ -87,6 +98,31 @@ const adminHeaders = publicDemo
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
+  async redirects() {
+    const menuHost = menuPublicHost()
+    if (!menuHost) return []
+    return [
+      {
+        source: "/menu",
+        has: [{ type: "host", value: menuHost }],
+        destination: "/",
+        permanent: false,
+      },
+    ]
+  },
+  async rewrites() {
+    const menuHost = menuPublicHost()
+    if (!menuHost) return []
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "host", value: menuHost }],
+          destination: "/menu",
+        },
+      ],
+    }
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...framing] },

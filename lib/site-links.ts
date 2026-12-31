@@ -1,5 +1,6 @@
 /** Canonical storefront paths and helpers for links (nav, footer, shareable URLs). */
 
+import { getMenuPublicUrl } from "@/lib/site-url"
 import type { Settings } from "@/lib/types"
 
 export type OutletDirection = {
@@ -18,6 +19,11 @@ export const SITE_COMBOS_ENABLED = false
 
 /** Set true to show the circular + quick-add on menu rows (and + on showcase “Add to order”). */
 export const SITE_SHOW_DISH_PLUS_ICON = false
+
+/** Primary “full menu” link — menu subdomain when configured, otherwise `/menu`. */
+export function menuSiteHref(): string {
+  return getMenuPublicUrl("/") ?? SITE_PATHS.menu
+}
 
 export const SITE_PATHS = {
   home: "/",
