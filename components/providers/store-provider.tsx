@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react"
 import { readDemoDb, subscribeDemoDb } from "@/lib/demo-db"
+import { isCurrentPosMenuSchema } from "@/lib/pos-menu-import"
 import type { StorefrontData } from "@/lib/types"
 
 type Store = StorefrontData & {
@@ -51,7 +52,10 @@ export function StoreProvider({
   }, [mode])
 
   const value = useMemo<Store>(() => {
-    const data = demo ?? (latest && latest.base === initial ? latest.data : initial)
+    let data = demo ?? (latest && latest.base === initial ? latest.data : initial)
+    if (mode === "demo" && !isCurrentPosMenuSchema(data.categories, data.dishes)) {
+      data = { ...data, categories: initial.categories, dishes: initial.dishes }
+    }
     return {
       settings: data.settings,
       categories: [...data.categories].sort((a, b) => a.position - b.position),

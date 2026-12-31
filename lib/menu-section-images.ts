@@ -2,6 +2,8 @@ import { HERO_BIRYANI_IMAGE } from "@/lib/dish-images"
 import type { Dish } from "@/lib/types"
 import type { MenuSectionKey } from "@/lib/menu-section"
 
+export type MenuCoverKey = MenuSectionKey
+
 const MENU_CATEGORY_IMAGE_VERSION = "1"
 
 /** Default cover photo per menu section (overridden by a dish photo when available). */

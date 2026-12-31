@@ -2,9 +2,11 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { memo, useEffect, useMemo, useRef, useState } from "react"
 import { Minus, Plus } from "lucide-react"
-import { MENU_SECTION_NAV_SHORT, buildMenuGroups, type MenuGroup, type MenuSectionKey } from "@/lib/menu-section"
+import { buildMenuGroups, type MenuGroup } from "@/lib/menu-section"
+import { POS_MENU_CATEGORY_ORDER, posMenuGroupId } from "@/lib/pos-menu-import"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { MAX_QUANTITY } from "@/lib/checkout-schema"
@@ -39,7 +41,7 @@ function MenuStreamFilterLabel({ lane, bold }: { lane: MenuStreamFilter; bold?: 
 function menuStreamFilterPillClass(active: boolean) {
   return cn(
     "inline-flex items-center rounded-full px-4 py-2 text-[0.8125rem] font-bold tracking-wide transition disabled:opacity-35",
-    active ? "bg-ink text-paper shadow-sm" : "text-ink-soft ring-1 ring-ink/15 hover:bg-ink/[0.04] hover:text-ink",
+    active ? "bg-ink text-paper" : "text-ink-soft ring-1 ring-ink/15 hover:bg-ink/[0.04] hover:text-ink",
   )
 }
 
@@ -78,7 +80,6 @@ export function MenuSection() {
   const activeRef = useRef<string | null>(null)
   const scrollSpySuppressed = useRef(false)
   const prevStream = useRef<MenuStreamFilter | null>(null)
-  const asideSyncedActive = useRef<string | null>(null)
 
   const groups = useMemo(() => buildMenuGroups(categories, dishes, stream), [categories, dishes, stream])
 
@@ -158,21 +159,17 @@ export function MenuSection() {
     }
   }, [groups])
 
-  useEffect(() => {
-    if (!active || asideSyncedActive.current === active) return
-    asideSyncedActive.current = active
+  const scrollAsideToActive = (id: string) => {
     const nav = asideNavRef.current
-    const tab = nav?.querySelector<HTMLElement>(`[data-tab="${active}"]`)
+    const tab = nav?.querySelector<HTMLElement>(`[data-tab="${id}"]`)
     if (!nav || !tab) return
-    requestAnimationFrame(() => {
-      const tabTop = tab.offsetTop
-      const tabBottom = tabTop + tab.offsetHeight
-      const viewTop = nav.scrollTop
-      const viewBottom = viewTop + nav.clientHeight
-      if (tabTop < viewTop) nav.scrollTop = tabTop
-      else if (tabBottom > viewBottom) nav.scrollTop = tabBottom - nav.clientHeight
-    })
-  }, [active])
+    const tabTop = tab.offsetTop
+    const tabBottom = tabTop + tab.offsetHeight
+    const viewTop = nav.scrollTop
+    const viewBottom = viewTop + nav.clientHeight
+    if (tabTop < viewTop) nav.scrollTop = tabTop
+    else if (tabBottom > viewBottom) nav.scrollTop = tabBottom - nav.clientHeight
+  }
 
   useEffect(() => {
     if (prevStream.current === null) {
@@ -201,8 +198,8 @@ export function MenuSection() {
 
   const focusCategory = (id: string) => {
     activeRef.current = id
-    asideSyncedActive.current = id
     setActive(id)
+    requestAnimationFrame(() => scrollAsideToActive(id))
     scrollSpySuppressed.current = true
     window.setTimeout(() => {
       scrollSpySuppressed.current = false
@@ -217,7 +214,7 @@ export function MenuSection() {
   return (
     <section
       id="menu"
-      className="section-light relative scroll-mt-16 pt-14 pb-24 sm:pt-16 md:pt-20"
+      className="section-light relative scroll-mt-[var(--site-chrome-h)] pt-[calc(var(--site-chrome-h)+1.25rem)] pb-24 sm:pt-[calc(var(--site-chrome-h)+1.5rem)] md:pt-[calc(var(--site-chrome-h)+2rem)]"
       style={{ ["--menu-filter-sticky-h" as string]: MENU_FILTER_STICKY }}
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
@@ -240,11 +237,11 @@ export function MenuSection() {
       </div>
 
       <div
-        className="sticky top-[var(--site-chrome-h)] z-30 mt-8 border-b border-line bg-paper shadow-[0_10px_28px_-22px_rgb(19_41_75_/_0.35)] will-change-transform [transform:translateZ(0)]"
+        className="sticky top-[var(--site-chrome-h)] z-30 mt-4 border-b border-line bg-paper will-change-transform [transform:translateZ(0)] sm:mt-5"
         role="group"
         aria-label="Menu type"
       >
-        <div className="no-scrollbar mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 overflow-x-auto px-4 py-3 sm:px-8 lg:flex-wrap lg:px-12">
+        <div className="no-scrollbar mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 overflow-x-auto px-4 py-2 sm:px-8 lg:flex-wrap lg:px-12">
           <MenuStreamFilters stream={stream} streamCounts={streamCounts} onStream={setStream} />
         </div>
       </div>
@@ -253,13 +250,25 @@ export function MenuSection() {
         <aside className="relative z-20 min-w-0 border-r border-line/80 pr-1 sm:pr-2" aria-label="Menu categories">
           <div
             ref={asideNavRef}
-            className="sticky top-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h))] max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-0.75rem)] overflow-y-auto pt-6 pb-8 [scrollbar-width:thin]"
+            className="sticky top-[calc(var(--site-chrome-h)+var(--menu-filter-sticky-h))] z-20 max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-4.25rem-1rem-env(safe-area-inset-bottom))] self-start overflow-y-auto overscroll-contain pt-6 pb-6 [-webkit-overflow-scrolling:touch] lg:max-h-[calc(100svh-var(--site-chrome-h)-var(--menu-filter-sticky-h)-0.5rem)]"
           >
             <p className="mb-3 hidden text-[0.625rem] font-bold tracking-[0.22em] text-ink-soft uppercase sm:block">Categories</p>
             <nav className="flex flex-col gap-0.5 sm:gap-1">
               {groups.map((g) => {
                 const on = active === g.id
-                const short = MENU_SECTION_NAV_SHORT[g.id as MenuSectionKey]
+                const posName = POS_MENU_CATEGORY_ORDER.find((p) => posMenuGroupId(p) === g.id)
+                const short =
+                  posName === "Chinese Rice & Noodles"
+                    ? "Noodles"
+                    : posName === "Indian Veg Curries"
+                      ? "Veg curries"
+                      : posName === "Non-Veg Curries"
+                        ? "Curries"
+                        : posName === "Lucknowi Special Kebabs"
+                          ? "Kebabs"
+                          : posName === "Roti & Naans"
+                            ? "Breads"
+                            : undefined
                 return (
                   <a
                     key={g.id}
@@ -281,7 +290,8 @@ export function MenuSection() {
                     {short ? (
                       <>
                         <span className="text-balance sm:hidden">{short}</span>
-                        <span className="hidden text-balance sm:inline">{g.name}</span>
+                        <span className="hidden text-balance md:inline">{g.name}</span>
+                        <span className="hidden text-balance sm:inline md:hidden">{short}</span>
                       </>
                     ) : (
                       <span className="text-balance">{g.name}</span>
@@ -338,7 +348,7 @@ function CategoryCover({
     return (
       <div
         className={cn(
-          "relative aspect-[2.15/1] w-full overflow-hidden rounded-2xl bg-brand-primary shadow-[0_20px_50px_-28px_rgb(19_41_75_/_0.45)] ring-1 ring-ink/10",
+          "relative aspect-[4/1] w-full overflow-hidden rounded-xl bg-brand-primary shadow-[0_12px_32px_-24px_rgb(19_41_75_/_0.38)] ring-1 ring-ink/10 sm:aspect-[3.6/1] sm:rounded-2xl lg:aspect-[3.35/1]",
           className,
         )}
       >
@@ -428,15 +438,20 @@ const MenuCategoryBlock = memo(function MenuCategoryBlock({
         />
         <CategorySectionIntro group={group} />
         <div className="mt-6 sm:mt-8">
-          <DishList dishes={dishes} compact />
+          {dishes.length ? (
+            <DishList dishes={dishes} compact />
+          ) : (
+            <p className="text-sm text-ink-soft">No dishes in this category right now. Try another filter or check back soon.</p>
+          )}
         </div>
-        <p className="mt-6 text-xs font-medium text-ink-soft">{count} dishes</p>
+        {count > 0 ? <p className="mt-6 text-xs font-medium text-ink-soft">{count} dishes</p> : null}
       </div>
     </div>
   )
 })
 
 const MenuRow = memo(function MenuRow({ dish, compact }: { dish: Dish; compact?: boolean }) {
+  const pathname = usePathname()
   const { categories, settings } = useStore()
   const { add, setQuantity, lines } = useCart()
   const inCart = lines.find((l) => l.dishId === dish.id)?.quantity ?? 0
@@ -453,7 +468,7 @@ const MenuRow = memo(function MenuRow({ dish, compact }: { dish: Dish; compact?:
       )}
     >
       <Link
-        href={dishPath(dish.id)}
+        href={dishPath(dish.id, pathname)}
         scroll={false}
         className="flex min-w-0 flex-1 text-left"
         aria-label={`${dish.name}. View details`}

@@ -37,10 +37,11 @@ export function categoryMenuStream(category: Pick<Category, "note" | "id">): Men
   if (note.includes("veg menu")) return "veg"
 
   const id = category.id.toLowerCase()
+  if (id.endsWith("-egg") || id.includes("-egg-")) return "egg"
+  if (id.endsWith("-veg") || id.includes("-veg-")) return "veg"
+  if (id.endsWith("-nonveg") || id.includes("nonveg")) return "non-veg"
   if (id.includes("egg")) return "egg"
-  if (id.includes("nonveg") || id.includes("chicken") || id.includes("mutton") || id.includes("seafood") || id.includes("prawns")) {
-    return "non-veg"
-  }
+  if (id.includes("nonveg") || id.includes("non-veg")) return "non-veg"
   if (id.includes("veg")) return "veg"
   return "non-veg"
 }

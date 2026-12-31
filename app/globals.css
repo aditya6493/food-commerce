@@ -199,7 +199,7 @@
   /* Long menu: skip off-screen layout until needed (smoother scroll on phones). */
   .menu-category-section {
     content-visibility: auto;
-    contain-intrinsic-size: auto 42rem;
+    contain-intrinsic-size: auto 30rem;
   }
   ::selection {
     background: color-mix(in oklab, var(--brand) 35%, transparent);

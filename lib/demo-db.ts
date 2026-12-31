@@ -1,6 +1,7 @@
 "use client"
 
 import { upgradeLegacyDemoContact } from "./legacy-demo-contact"
+import { isCurrentPosMenuSchema } from "./pos-menu-import"
 import { seedStorefront } from "./seed"
 import type { Category, Dish, Order, Settings, TableReservation } from "./types"
 
@@ -10,7 +11,7 @@ import type { Category, Dish, Order, Settings, TableReservation } from "./types"
  */
 
 /** Bump when `seedStorefront` categories/dishes change so demo admin picks up the new menu. */
-export const DEMO_MENU_REVISION = 2
+export const DEMO_MENU_REVISION = 6
 
 
 export type DemoDb = {
@@ -48,7 +49,8 @@ export function defaultDemoDb(): DemoDb {
 }
 
 function syncMenuRevision(db: DemoDb): DemoDb {
-  if ((db.menuRevision ?? 0) >= DEMO_MENU_REVISION) return db
+  const staleMenu = !isCurrentPosMenuSchema(db.categories, db.dishes)
+  if ((db.menuRevision ?? 0) >= DEMO_MENU_REVISION && !staleMenu) return db
   return {
     ...db,
     version: 2,

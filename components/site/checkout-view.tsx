@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/money"
 import { priceOrder } from "@/lib/pricing"
 import { demoId, updateDemoDb } from "@/lib/demo-db"
 import type { Fulfillment, Order, OrderItem } from "@/lib/types"
+import { SITE_PATHS } from "@/lib/site-links"
 import { DishImage } from "./dish-image"
 import { cn } from "@/lib/utils"
 
@@ -300,7 +301,7 @@ export function CheckoutView() {
           <p className="font-display text-4xl">Your order is empty</p>
           <p className="mt-3 text-ink-soft">Pick a few plates and come back here to check out.</p>
           <Link
-            href="/#menu"
+            href={SITE_PATHS.menu}
             className="mt-8 inline-flex h-12 items-center rounded-full bg-brand-secondary px-6 font-semibold text-brand-primary"
           >
             Browse the menu
@@ -316,7 +317,7 @@ export function CheckoutView() {
   return (
     <div className={CHECKOUT_PAGE}>
     <div className="mx-auto max-w-[1200px] px-4 pt-24 pb-36 sm:px-8 lg:pb-24">
-      <Link href="/#menu" className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
+      <Link href={SITE_PATHS.menu} className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" />
         Keep browsing
       </Link>

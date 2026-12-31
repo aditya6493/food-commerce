@@ -7,6 +7,7 @@ import { useCart } from "@/components/providers/cart-provider"
 import { useStore } from "@/components/providers/store-provider"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { formatPrice } from "@/lib/money"
+import { SITE_PATHS } from "@/lib/site-links"
 import { DishImage } from "./dish-image"
 import { cn } from "@/lib/utils"
 
@@ -46,7 +47,7 @@ export function CartSheet() {
               <p className="mt-4 font-display text-xl text-brand-primary">Your order is empty</p>
               <p className="mt-1 text-sm text-brand-primary/62">Add a few plates from the menu to get started.</p>
               <Link
-                href="/#menu"
+                href={SITE_PATHS.menu}
                 onClick={() => cart.setOpen(false)}
                 className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-primary px-5 text-sm font-semibold text-brand-secondary"
               >

@@ -56,7 +56,7 @@ export const settingsSchema = z.object({
       .string()
       .trim()
       .max(500)
-      .refine((v) => v.startsWith("/") || /^https?:\/\//i.test(v), "Use /#menu or a full https:// link"),
+      .refine((v) => v.startsWith("/") || /^https?:\/\//i.test(v), "Use /menu or a full https:// link"),
   ]),
 })
 

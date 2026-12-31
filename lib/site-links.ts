@@ -15,7 +15,7 @@ export type OutletCall = {
 
 export const SITE_PATHS = {
   home: "/",
-  menu: "/#menu",
+  menu: "/menu",
   plates: "/#plates",
   combos: "/#combos",
   story: "/#story",

@@ -98,7 +98,7 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="-my-2 min-w-0 flex-1 overflow-hidden py-2 text-ink md:flex-none md:overflow-visible md:pr-1 md:max-w-[9.5rem] lg:max-w-[11rem] xl:max-w-[14rem]"
+          className="flex min-h-0 min-w-0 flex-1 items-center overflow-hidden text-ink md:flex-none md:overflow-visible md:pr-1 md:max-w-[9.5rem] lg:max-w-[11rem] xl:max-w-[14rem]"
           aria-label="Home"
         >
           <Wordmark />

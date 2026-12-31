@@ -167,7 +167,7 @@ function SettingsPage() {
           />
           <Text
             label="Promo link (optional)"
-            hint="e.g. /#menu or https://…"
+            hint="e.g. /menu or https://…"
             value={s.promoLink}
             onChange={(v) => set("promoLink", v)}
             error={errors.promoLink}

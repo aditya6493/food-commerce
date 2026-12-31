@@ -104,7 +104,7 @@ export type Settings = {
   brandAccent: string
   /** Shown in the top promo strip; leave empty to hide the bar. */
   promoText: string
-  /** Optional link for the promo strip (e.g. /#menu or a full https URL). */
+  /** Optional link for the promo strip (e.g. /menu or a full https URL). */
   promoLink: string
 }
 

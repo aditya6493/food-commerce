@@ -13,9 +13,7 @@ const DOCK_H = "4.25rem"
 const DOCK_SCROLL_DELTA = 10
 const DOCK_SHOW_NEAR_TOP = 72
 
-type SectionId = "plates" | "combos" | "menu" | "visit" | "book"
-
-const MENU_SECTIONS = new Set<SectionId>(["plates", "combos", "menu"])
+type SectionId = "plates" | "combos" | "visit" | "book"
 
 function scrollToSection(id: SectionId) {
   const el = document.getElementById(id)
@@ -224,10 +222,9 @@ export function SiteMobileNav() {
     }
     const plates = document.getElementById("plates")
     const combos = document.getElementById("combos")
-    const menu = document.getElementById("menu")
     const visit = document.getElementById("visit")
     const book = document.getElementById("book")
-    if (!plates && !combos && !menu && !visit && !book) return
+    if (!plates && !combos && !visit && !book) return
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -235,13 +232,7 @@ export function SiteMobileNav() {
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
         const top = visible[0]?.target.id
-        if (
-          top === "plates" ||
-          top === "combos" ||
-          top === "menu" ||
-          top === "visit" ||
-          top === "book"
-        ) {
+        if (top === "plates" || top === "combos" || top === "visit" || top === "book") {
           setVisibleSection(top)
         } else if (!visible.length) setVisibleSection(null)
       },
@@ -250,7 +241,6 @@ export function SiteMobileNav() {
 
     if (plates) observer.observe(plates)
     if (combos) observer.observe(combos)
-    if (menu) observer.observe(menu)
     if (visit) observer.observe(visit)
     if (book) observer.observe(book)
     return () => observer.disconnect()
@@ -260,12 +250,16 @@ export function SiteMobileNav() {
 
   useEffect(() => {
     if (!onHome || typeof window === "undefined") return
+    if (window.location.hash === "#menu") {
+      router.replace(SITE_PATHS.menu)
+      return
+    }
     const id = window.location.hash.replace("#", "")
-    if (id !== "plates" && id !== "combos" && id !== "menu" && id !== "visit" && id !== "book") return
+    if (id !== "plates" && id !== "combos" && id !== "visit" && id !== "book") return
     if (hashScrollRef.current === id) return
     hashScrollRef.current = id
     requestAnimationFrame(() => scrollToSection(id as SectionId))
-  }, [onHome, pathname, hash])
+  }, [onHome, pathname, hash, router])
 
   const goToSection = useCallback(
     (e: MouseEvent, section: SectionId) => {
@@ -281,21 +275,14 @@ export function SiteMobileNav() {
 
   const bookActive = onHome && (hash === "#book" || visibleSection === "book")
 
-  const inMenuFlow =
-    hash === "#plates" ||
-    hash === "#combos" ||
-    hash === "#menu" ||
-    (visibleSection !== null && MENU_SECTIONS.has(visibleSection))
-
   const homeActive =
     onHome &&
-    !inMenuFlow &&
     hash !== "#visit" &&
     hash !== "#book" &&
     hash !== "#reserve" &&
     visibleSection !== "visit" &&
     visibleSection !== "book"
-  const menuActive = onHome && inMenuFlow
+  const menuActive = pathname === SITE_PATHS.menu || pathname.startsWith(`${SITE_PATHS.menu}/`)
   const visitActive = onHome && directions.length === 0 && (hash === "#visit" || visibleSection === "visit")
   const callActive = callsOpen
   const goActive = visitActive || directionsOpen
@@ -426,7 +413,7 @@ export function SiteMobileNav() {
           <NavItem label="Book" href={SITE_PATHS.book} active={bookActive} onClick={onBookClick}>
             <CalendarCheck className="size-[1.125rem]" strokeWidth={bookActive ? 2.35 : 2} />
           </NavItem>
-          <NavItem label="Menu" href={SITE_PATHS.menu} active={menuActive} onClick={(e) => goToSection(e, "menu")}>
+          <NavItem label="Menu" href={SITE_PATHS.menu} active={menuActive}>
             <UtensilsCrossed className="size-[1.125rem]" strokeWidth={menuActive ? 2.35 : 2} />
           </NavItem>
           <NavItem

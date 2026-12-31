@@ -7,7 +7,7 @@ import { DishOrbitCarousel, type OrbitDish } from "@/components/ui/dish-orbit-ca
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { formatPrice } from "@/lib/money"
-import { dishPath } from "@/lib/site-links"
+import { dishPath, SITE_PATHS } from "@/lib/site-links"
 import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
 import type { Dish } from "@/lib/types"
 
@@ -56,7 +56,7 @@ export function Showcase() {
         sectionTitle="Ismail Specials"
         sectionOverline="On the pass · Biryani"
         sectionDescription="Signature dum biryanis from our kitchen — slow-cooked, one plate at a time. Swipe through tonight's picks."
-        skipTo="#menu"
+        skipTo={SITE_PATHS.menu}
         renderDetails={(item) => {
           const d = picked.find((x) => x.id === item.id)!
           return (

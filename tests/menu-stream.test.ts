@@ -3,12 +3,13 @@ import { categoryMenuStream, categoryTabLabel } from "@/lib/menu-stream"
 import { ismailCategories } from "@/lib/ismail-menu"
 
 describe("categoryMenuStream", () => {
-  it("maps Ismail demo categories to veg, egg, and non-veg lanes", () => {
+  it("maps POS menu categories to veg, egg, and non-veg lanes", () => {
     const byId = Object.fromEntries(ismailCategories.map((c) => [c.id, categoryMenuStream(c)]))
-    expect(byId["cat-veg-biryani"]).toBe("veg")
-    expect(byId["cat-biryani-chicken"]).toBe("non-veg")
-    expect(byId["cat-egg-biryani"]).toBe("egg")
-    expect(byId["cat-tandoori-chicken"]).toBe("non-veg")
+    expect(byId["cat-biryanis-veg"]).toBe("veg")
+    expect(byId["cat-biryanis-nonveg"]).toBe("non-veg")
+    expect(byId["cat-biryanis-egg"]).toBe("egg")
+    expect(byId["cat-veg-starters"]).toBe("veg")
+    expect(byId["cat-non-veg-tandoor"]).toBe("non-veg")
   })
 })
 

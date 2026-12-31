@@ -2,9 +2,9 @@ import { ismailCategories, ismailDishes } from "./ismail-menu"
 import type { Category, Dish, Settings, StorefrontData } from "./types"
 
 /**
- * Sample content for Demo Mode. It is also what "Import sample menu" copies
- * into Supabase the first time a production database is connected.
- * Edit freely: nothing else depends on these exact values.
+ * Demo / seed menu from the POS CSV (see data/menu/import_items_template.csv).
+ * Regenerate lib/ismail-menu.ts with: npm run build-menu
+ * "Import sample menu" in admin copies this into Supabase when you connect live data.
  */
 
 export const seedSettings: Settings = {
@@ -49,7 +49,7 @@ export const seedSettings: Settings = {
   brandAccent: "#13294B",
   promoText:
     "10% off your first online order — use code WELCOME10 at checkout · Grand opening at Bhavanipuram",
-  promoLink: "/#menu",
+  promoLink: "/menu",
 }
 
 export const seedCategories: Category[] = ismailCategories

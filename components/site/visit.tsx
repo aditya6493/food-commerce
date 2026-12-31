@@ -7,6 +7,7 @@ import { DAY_LABELS } from "@/lib/hours"
 import { formatPrice } from "@/lib/money"
 import { DAY_KEYS } from "@/lib/types"
 import { OpenStatus, useOpenStatus } from "./open-status"
+import { SITE_PATHS } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
 function VisitPanel({
@@ -58,7 +59,7 @@ export function Visit() {
           </div>
           {settings.orderingEnabled ? (
             <a
-              href="#menu"
+              href={SITE_PATHS.menu}
               className="group inline-flex h-14 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-brand-primary px-8 text-sm font-semibold text-brand-secondary shadow-[0_16px_40px_-26px_rgb(19_41_75_/_0.45)] transition hover:bg-brand-primary/92 lg:self-auto"
             >
               Browse menu

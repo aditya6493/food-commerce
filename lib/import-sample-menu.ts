@@ -6,7 +6,7 @@ export type ImportSampleMenuMode = "if-empty" | "replace"
 
 export type ImportSampleMenuResult = { ok: true; categories: number; dishes: number } | { ok: false; message: string }
 
-/** Copy starter categories and dishes into Supabase (used by admin and `npm run import-menu`). */
+/** Copy seed categories and dishes into Supabase (used by admin and `npm run import-menu`). */
 export async function importSampleMenuToSupabase(
   client: SupabaseClient,
   options: { mode: ImportSampleMenuMode; fillSettingsIfEmpty?: boolean },

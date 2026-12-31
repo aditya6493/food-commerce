@@ -5,7 +5,14 @@ import {
   type MenuStream,
   type MenuStreamFilter,
 } from "./menu-stream"
-import { menuSectionImage } from "./menu-section-images"
+import { menuSectionImage, type MenuCoverKey } from "./menu-section-images"
+import {
+  POS_MENU_CATEGORY_ORDER,
+  categoryPosMenuGroup,
+  isCurrentPosMenuSchema,
+  posMenuGroupId,
+  type PosMenuCategory,
+} from "./pos-menu-import"
 import type { Category, Dish } from "./types"
 
 /** Customer-facing menu tabs (simple names, many kitchen categories roll up here). */
@@ -66,12 +73,41 @@ export type MenuSubsection = {
 }
 
 export type MenuGroup = {
-  id: MenuSectionKey
+  id: string
   name: string
   note: string
   imageUrl: string
   imageAlt: string
   subsections: MenuSubsection[]
+}
+
+const POS_MENU_NOTES: Partial<Record<PosMenuCategory, string>> = {
+  Biryanis: "Slow-cooked dum style",
+  Soups: "Comfort bowls to start",
+  "Veg Starters": "Vegetarian small plates",
+  "Egg Starters": "Egg appetisers",
+  "Non-Veg Starters": "Chicken, mutton & seafood starters",
+  "Veg Tandoor": "From the clay oven",
+  "Non-Veg Tandoor": "Half and full portions",
+  "Indian Veg Curries": "Gravies with rice or bread",
+  "Non-Veg Curries": "Mutton, chicken & seafood curries",
+  "Chinese Rice & Noodles": "Indo-Chinese favourites",
+  "Roti & Naans": "Fresh bread from the tandoor",
+  "Lucknowi Special Kebabs": "Signature kebab preparations",
+  Desserts: "Sweet finishes",
+}
+
+function posMenuCoverKey(posName: PosMenuCategory): MenuCoverKey {
+  if (posName === "Biryanis") return "biryani"
+  if (posName === "Soups") return "soups"
+  if (posName.includes("Starter") || posName === "Shawarma") return "starters"
+  if (posName.includes("Tandoor") || posName === "Grill Chicken" || posName === "Lucknowi Special Kebabs") {
+    return "tandoori"
+  }
+  if (posName.includes("Curri")) return "curries"
+  if (posName === "Roti & Naans") return "bread"
+  if (posName === "Chinese Rice & Noodles") return "chinese"
+  return "more"
 }
 
 export function categoryMenuSection(category: Pick<Category, "id" | "name">): MenuSectionKey {
@@ -80,24 +116,24 @@ export function categoryMenuSection(category: Pick<Category, "id" | "name">): Me
 
   if (id.includes("biryani") || name.includes("biryani")) return "biryani"
   if (id.includes("soup") || name.includes("soup")) return "soups"
-  if (id.includes("starter") || id.includes("tandoori-veg") || name.includes("starter")) return "starters"
-  if (id.includes("tandoori") || name.includes("tandoori")) return "tandoori"
+  if (id.includes("starter") || name.includes("starter") || name.includes("shawarma")) return "starters"
   if (
-    id.includes("curries") ||
-    id.includes("curry") ||
-    name.includes("curries") ||
-    name.includes("seafood —")
+    id.includes("tandoor") ||
+    name.includes("tandoor") ||
+    name.includes("kebab") ||
+    name.includes("lucknowi") ||
+    name.includes("grill chicken")
   ) {
-    return "curries"
+    return "tandoori"
   }
-  if (id.includes("bread") || name.includes("bread")) return "bread"
+  if (id.includes("curri") || name.includes("curri")) return "curries"
+  if (id.includes("roti") || id.includes("naan") || name.includes("roti") || name.includes("naan")) return "bread"
   if (
+    id.includes("chinese") ||
     id.includes("noodles") ||
-    id.includes("rice-veg") ||
-    id.includes("rice-nonveg") ||
-    id.includes("rice-egg") ||
     name.includes("noodles") ||
-    name.includes("chinese rice")
+    name.includes("chinese rice") ||
+    name.includes("rice & noodles")
   ) {
     return "chinese"
   }
@@ -120,18 +156,21 @@ export function buildMenuGroups(categories: Category[], dishes: Dish[], stream: 
       ? [...categories].sort((a, b) => a.position - b.position)
       : categories.filter((c) => categoryMenuStream(c) === stream).sort((a, b) => a.position - b.position)
 
-  const buckets = new Map<MenuSectionKey, Category[]>()
+  const buckets = new Map<PosMenuCategory, Category[]>()
   for (const c of laneCategories) {
-    const key = categoryMenuSection(c)
+    const key = categoryPosMenuGroup(c)
     const list = buckets.get(key) ?? []
     list.push(c)
     buckets.set(key, list)
   }
 
   const groups: MenuGroup[] = []
-  for (const key of MENU_SECTION_ORDER) {
-    const cats = buckets.get(key)
-    if (!cats?.length) continue
+  const showEmptyPlaceholders = stream === "all" && isCurrentPosMenuSchema(categories, dishes)
+  for (const posName of POS_MENU_CATEGORY_ORDER) {
+    const cats = buckets.get(posName) ?? []
+    const showEmpty = showEmptyPlaceholders
+
+    if (!cats.length && !showEmpty) continue
 
     const subsections: MenuSubsection[] = cats
       .map((c) => {
@@ -145,15 +184,15 @@ export function buildMenuGroups(categories: Category[], dishes: Dish[], stream: 
       })
       .filter((s) => s.dishes.length)
 
-    if (!subsections.length) continue
+    if (!subsections.length && !showEmpty) continue
 
-    const noteFromCats = cats.find((c) => c.note && !/^(veg|egg|non-veg) menu$/i.test(c.note))?.note
     const sectionDishes = subsections.flatMap((s) => s.dishes)
-    const cover = menuSectionImage(key, sectionDishes)
+    const coverKey = posMenuCoverKey(posName)
+    const cover = menuSectionImage(coverKey, sectionDishes)
     groups.push({
-      id: key,
-      name: MENU_SECTION_LABELS[key],
-      note: MENU_SECTION_NOTES[key] ?? noteFromCats ?? "",
+      id: posMenuGroupId(posName),
+      name: posName,
+      note: POS_MENU_NOTES[posName] ?? "",
       imageUrl: cover.url,
       imageAlt: cover.alt,
       subsections,

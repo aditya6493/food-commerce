@@ -1,40 +1,81 @@
 import { describe, expect, it } from "vitest"
 import { buildMenuGroups, categoryMenuSection } from "@/lib/menu-section"
+import { categoryPosMenuGroup as posGroup } from "@/lib/pos-menu-import"
 import { ismailCategories, ismailDishes } from "@/lib/ismail-menu"
 
+describe("categoryPosMenuGroup", () => {
+  it("maps admin categories to 16 POS sheet groups", () => {
+    const groups = new Set(ismailCategories.map((c) => posGroup(c)))
+    expect(groups.size).toBe(16)
+    expect(groups.has("Biryanis")).toBe(true)
+    expect(groups.has("Desserts")).toBe(true)
+  })
+})
+
 describe("categoryMenuSection", () => {
-  it("rolls detailed categories into simple sections", () => {
+  it("still rolls categories into legacy section keys where needed", () => {
     const byId = Object.fromEntries(ismailCategories.map((c) => [c.id, categoryMenuSection(c)]))
-    expect(byId["cat-veg-biryani"]).toBe("biryani")
-    expect(byId["cat-biryani-chicken"]).toBe("biryani")
-    expect(byId["cat-starters-chicken"]).toBe("starters")
-    expect(byId["cat-tandoori-veg"]).toBe("starters")
-    expect(byId["cat-tandoori-chicken"]).toBe("tandoori")
-    expect(byId["cat-noodles-veg"]).toBe("chinese")
-    expect(byId["cat-rice-veg"]).toBe("chinese")
-    expect(byId["cat-rice-accompaniments"]).toBe("sides")
+    expect(byId["cat-biryanis-veg"]).toBe("biryani")
+    expect(byId["cat-veg-starters"]).toBe("starters")
   })
 })
 
 describe("buildMenuGroups", () => {
-  it("shows fewer tabs for veg than raw categories", () => {
-    const groups = buildMenuGroups(ismailCategories, ismailDishes, "veg")
-    expect(groups.length).toBeLessThan(7)
-    expect(groups[0]?.id).toBe("biryani")
-    expect(groups.map((g) => g.name)).toContain("Biryanis")
-    expect(groups.map((g) => g.name)).not.toContain("Indian Bread")
-  })
-
-  it("merges chicken, mutton and seafood biryani under one tab for non-veg", () => {
-    const groups = buildMenuGroups(ismailCategories, ismailDishes, "non-veg")
-    const biryani = groups.find((g) => g.id === "biryani")
-    expect(biryani?.subsections.length).toBeGreaterThan(1)
-  })
-
-  it("includes every lane when filter is all", () => {
+  it("shows all POS sheet categories on the full menu in display order", () => {
     const groups = buildMenuGroups(ismailCategories, ismailDishes, "all")
-    const biryani = groups.find((g) => g.id === "biryani")
-    expect(biryani?.subsections.some((s) => s.name.startsWith("Veg ·"))).toBe(true)
-    expect(biryani?.subsections.some((s) => s.name.startsWith("Non-Veg ·"))).toBe(true)
+    expect(groups.length).toBe(16)
+    expect(groups.map((g) => g.name)).toEqual([
+      "Soups",
+      "Veg Starters",
+      "Egg Starters",
+      "Non-Veg Starters",
+      "Veg Tandoor",
+      "Non-Veg Tandoor",
+      "Lucknowi Special Kebabs",
+      "Indian Veg Curries",
+      "Egg Curries",
+      "Non-Veg Curries",
+      "Chinese Rice & Noodles",
+      "Roti & Naans",
+      "Biryanis",
+      "Grill Chicken",
+      "Shawarma",
+      "Desserts",
+    ])
+  })
+
+  it("hides lanes that have no dishes when a filter is selected", () => {
+    const groups = buildMenuGroups(ismailCategories, ismailDishes, "egg")
+    expect(groups.map((g) => g.name)).toContain("Egg Starters")
+    expect(groups.map((g) => g.name)).not.toContain("Veg Tandoor")
+  })
+
+  it("skips empty POS groups when the catalog is not the full POS menu", () => {
+    const legacyCategories = [
+      { id: "cat-veg-starters", name: "Veg Starters", note: "Veg menu", position: 0 },
+    ]
+    const legacyDishes = [
+      {
+        id: "d1",
+        categoryId: "cat-veg-starters",
+        name: "Paneer Pakora",
+        tagline: "",
+        description: "",
+        priceCents: 20000,
+        imageUrl: null,
+        imageAlt: "",
+        ingredients: [],
+        allergens: [],
+        dietary: ["vegetarian"],
+        accent: "#e8967a",
+        available: true,
+        featured: false,
+        inShowcase: false,
+        position: 0,
+      },
+    ]
+    const groups = buildMenuGroups(legacyCategories, legacyDishes, "all")
+    expect(groups.map((g) => g.name)).toEqual(["Veg Starters"])
+    expect(groups.map((g) => g.name)).not.toContain("Soups")
   })
 })

@@ -11,7 +11,6 @@ import { SITE_PATHS, telHref } from "@/lib/site-links"
 import type { Dish, Settings } from "@/lib/types"
 import { HeroMobileCustomerBackdrop, HeroMobileWordmark } from "./hero-mobile-viewport"
 import { DishPlateStage } from "./dish-plate-stage"
-import { DishImage } from "./dish-image"
 import { OpenStatus } from "./open-status"
 import { cn } from "@/lib/utils"
 
@@ -117,7 +116,6 @@ export function Hero() {
   const { openDish } = useDishDialog()
   const visible = dishes.filter((d) => d.available)
   const lead = visible.find((d) => d.featured && d.imageUrl) ?? visible.find((d) => d.imageUrl) ?? null
-  const side = visible.filter((d) => d.imageUrl && d.id !== lead?.id).slice(0, 2)
   const fmt = (c: number) => formatPrice(c, settings.currency, settings.locale)
 
   const fulfillment = [settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(
@@ -140,28 +138,7 @@ export function Hero() {
       spinFromLg
       onPlateClick={() => openDish(lead.id)}
       plateLabel={`${lead.name}, ${fmt(lead.priceCents)}. View dish`}
-    >
-      {side[0] ? (
-        <button
-          type="button"
-          onClick={() => openDish(side[0].id)}
-          aria-label={`${side[0].name}. View dish`}
-          className="absolute bottom-[-2%] left-[-4%] z-2 hidden w-[34%] rounded-full sm:block lg:left-[-8%]"
-        >
-          <DishImage src={side[0].imageUrl} alt={side[0].imageAlt} sizes="240px" />
-        </button>
-      ) : null}
-      {side[1] ? (
-        <button
-          type="button"
-          onClick={() => openDish(side[1].id)}
-          aria-label={`${side[1].name}. View dish`}
-          className="absolute top-[-1%] left-[-2%] z-2 hidden w-[22%] rounded-full md:block"
-        >
-          <DishImage src={side[1].imageUrl} alt={side[1].imageAlt} sizes="160px" />
-        </button>
-      ) : null}
-    </DishPlateStage>
+    />
   ) : null
 
   return (

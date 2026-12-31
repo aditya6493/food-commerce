@@ -1,5 +1,10 @@
-create type if not exists public.reservation_status as enum ('new', 'confirmed', 'cancelled', 'completed');
-create type if not exists public.reservation_location as enum ('bhavanipuram', 'autonagar');
+do $$ begin
+  create type public.reservation_status as enum ('new', 'confirmed', 'cancelled', 'completed');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.reservation_location as enum ('bhavanipuram', 'autonagar');
+exception when duplicate_object then null; end $$;
 
 create sequence if not exists public.reservation_number_seq start 3001;
 
