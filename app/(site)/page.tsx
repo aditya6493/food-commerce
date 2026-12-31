@@ -3,15 +3,15 @@ import { Hero } from "@/components/site/hero"
 import { Showcase } from "@/components/site/showcase"
 import { Story } from "@/components/site/story"
 import { Visit } from "@/components/site/visit"
-import { SITE_COMBOS_ENABLED } from "@/lib/site-links"
+import { SITE_COMBOS_ENABLED, SITE_SPECIALS_ENABLED, SITE_STORY_ENABLED } from "@/lib/site-links"
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Showcase />
+      {SITE_SPECIALS_ENABLED ? <Showcase /> : null}
       {SITE_COMBOS_ENABLED ? <Combos /> : null}
-      <Story />
+      {SITE_STORY_ENABLED ? <Story /> : null}
       <Visit />
     </>
   )

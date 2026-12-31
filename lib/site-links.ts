@@ -17,6 +17,12 @@ export type OutletCall = {
 /** Set true when the homepage combos section and nav links should appear again. */
 export const SITE_COMBOS_ENABLED = false
 
+/** Set true to show the homepage “Ismail Specials” showcase and related nav links. */
+export const SITE_SPECIALS_ENABLED = false
+
+/** Set true to show the homepage story section and “Our story” nav links. */
+export const SITE_STORY_ENABLED = false
+
 /** Set true to show the circular + quick-add on menu rows (and + on showcase “Add to order”). */
 export const SITE_SHOW_DISH_PLUS_ICON = false
 
