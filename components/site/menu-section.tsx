@@ -13,7 +13,7 @@ import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import { formatPrice } from "@/lib/money"
 import { DIETARY_LABELS } from "@/lib/labels"
 import { dishMenuBlurb } from "@/lib/dish-menu-blurb"
-import { dishPath } from "@/lib/site-links"
+import { dishPath, SITE_SHOW_DISH_PLUS_ICON } from "@/lib/site-links"
 import {
   MENU_STREAM_FILTER_LABELS,
   MENU_STREAM_FILTERS,
@@ -509,7 +509,7 @@ const MenuRow = memo(function MenuRow({ dish, compact }: { dish: Dish; compact?:
           </span>
         </span>
       </Link>
-      {canOrder ? (
+      {canOrder && SITE_SHOW_DISH_PLUS_ICON ? (
         inCart > 0 ? (
           <div
             className="mt-1 flex h-11 shrink-0 items-center self-start rounded-full bg-ink text-paper ring-1 ring-ink/15"

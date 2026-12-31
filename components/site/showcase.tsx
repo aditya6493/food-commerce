@@ -7,7 +7,7 @@ import { DishOrbitCarousel, type OrbitDish } from "@/components/ui/dish-orbit-ca
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { formatPrice } from "@/lib/money"
-import { dishPath, SITE_PATHS } from "@/lib/site-links"
+import { dishPath, SITE_PATHS, SITE_SHOW_DISH_PLUS_ICON } from "@/lib/site-links"
 import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
 import type { Dish } from "@/lib/types"
 
@@ -90,7 +90,7 @@ export function Showcase() {
                     onClick={() => add(d)}
                     className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
                   >
-                    <Plus className="size-4" />
+                    {SITE_SHOW_DISH_PLUS_ICON ? <Plus className="size-4" /> : null}
                     Add to order
                   </button>
                 ) : (

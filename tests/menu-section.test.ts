@@ -4,9 +4,9 @@ import { categoryPosMenuGroup as posGroup } from "@/lib/pos-menu-import"
 import { ismailCategories, ismailDishes } from "@/lib/ismail-menu"
 
 describe("categoryPosMenuGroup", () => {
-  it("maps admin categories to 16 POS sheet groups", () => {
+  it("maps admin categories to POS sheet groups", () => {
     const groups = new Set(ismailCategories.map((c) => posGroup(c)))
-    expect(groups.size).toBe(16)
+    expect(groups.size).toBe(17)
     expect(groups.has("Biryanis")).toBe(true)
     expect(groups.has("Desserts")).toBe(true)
   })
@@ -23,7 +23,7 @@ describe("categoryMenuSection", () => {
 describe("buildMenuGroups", () => {
   it("shows all POS sheet categories on the full menu in display order", () => {
     const groups = buildMenuGroups(ismailCategories, ismailDishes, "all")
-    expect(groups.length).toBe(16)
+    expect(groups.length).toBe(17)
     expect(groups.map((g) => g.name)).toEqual([
       "Soups",
       "Veg Starters",
@@ -41,6 +41,7 @@ describe("buildMenuGroups", () => {
       "Grill Chicken",
       "Shawarma",
       "Desserts",
+      "Softdrinks",
     ])
   })
 

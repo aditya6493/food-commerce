@@ -7,7 +7,7 @@ import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { HeroActionCard } from "@/components/site/hero-action-card"
 import { ReserveTableCard } from "@/components/site/reserve-table-card"
 import { formatPrice } from "@/lib/money"
-import { SITE_PATHS, telHref } from "@/lib/site-links"
+import { SITE_COMBOS_ENABLED, SITE_PATHS, telHref } from "@/lib/site-links"
 import type { Dish, Settings } from "@/lib/types"
 import { HeroMobileCustomerBackdrop, HeroMobileWordmark } from "./hero-mobile-viewport"
 import { DishPlateStage } from "./dish-plate-stage"
@@ -72,7 +72,7 @@ function HeroCopy({
           <ArrowUpRight className="size-4" />
         </a>
         <a
-          href={SITE_PATHS.combos}
+          href={SITE_COMBOS_ENABLED ? SITE_PATHS.combos : SITE_PATHS.menu}
           className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium text-ink ring-1 ring-ink/20 transition hover:bg-ink/5"
         >
           Takeaway orders
@@ -187,7 +187,7 @@ export function Hero() {
             <HeroActionCard
               compact
               className="h-full"
-              href={SITE_PATHS.combos}
+              href={SITE_COMBOS_ENABLED ? SITE_PATHS.combos : SITE_PATHS.menu}
               eyebrow="Takeaway"
               title="Takeaway orders"
               description={

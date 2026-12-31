@@ -18,6 +18,7 @@ export const POS_MENU_CATEGORY_ORDER = [
   "Grill Chicken",
   "Shawarma",
   "Desserts",
+  "Softdrinks",
 ] as const
 
 export type PosMenuCategory = (typeof POS_MENU_CATEGORY_ORDER)[number]
@@ -81,6 +82,7 @@ export function categoryPosMenuGroup(category: Pick<Category, "id" | "name">): P
   }
   if (id.startsWith("cat-roti-and-naans") || id === "cat-indian-bread") return "Roti & Naans"
   if (id === "cat-lucknowi-special-kebabs") return "Lucknowi Special Kebabs"
+  if (id === "cat-softdrinks" || name.includes("softdrink") || name.includes("soft drink")) return "Softdrinks"
 
   if (name.includes("biryani")) return "Biryanis"
   if (name.includes("starter")) return name.includes("egg") ? "Egg Starters" : name.includes("veg") ? "Veg Starters" : "Non-Veg Starters"

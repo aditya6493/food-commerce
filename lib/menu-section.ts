@@ -95,6 +95,7 @@ const POS_MENU_NOTES: Partial<Record<PosMenuCategory, string>> = {
   "Roti & Naans": "Fresh bread from the tandoor",
   "Lucknowi Special Kebabs": "Signature kebab preparations",
   Desserts: "Sweet finishes",
+  Softdrinks: "Chilled beverages",
 }
 
 function posMenuCoverKey(posName: PosMenuCategory): MenuCoverKey {
@@ -138,6 +139,7 @@ export function categoryMenuSection(category: Pick<Category, "id" | "name">): Me
     return "chinese"
   }
   if (id.includes("rice-accompaniments") || name.includes("accompaniments")) return "sides"
+  if (id.includes("softdrink") || name.includes("softdrink") || name.includes("soft drink")) return "more"
   return "more"
 }
 
